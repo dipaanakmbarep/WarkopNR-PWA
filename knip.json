@@ -1,0 +1,19 @@
+{
+  "$schema": "https://unpkg.com/knip@5/overview/jsonconfig.json",
+  "entry": [
+    "src/app/**/{page,layout,loading,error,not-found,route}.{js,jsx}",
+    "public/sw.js",
+    "tests/**/*.{test,spec}.{js,jsx}"
+  ],
+  "project": [
+    "src/**/*.{js,jsx}",
+    "public/**/*.js",
+    "tests/**/*.{js,jsx}"
+  ],
+  "ignoreExportsUsedInFile": true,
+  "ignoreDependencies": [
+    "tailwindcss",
+    "@testing-library/react",
+    "@testing-library/dom"
+  ]
+}

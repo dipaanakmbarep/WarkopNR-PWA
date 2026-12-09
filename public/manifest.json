@@ -1,0 +1,25 @@
+{
+  "name": "Warkop NR POS",
+  "short_name": "Warkop NR",
+  "description": "Sistem Kasir Internal Warkop NR POS — Klasik, Cepat, & Real-Time",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF6F0",
+  "theme_color": "#8B5E34",
+  "icons": [
+    {
+      "src": "/images/LogoNR.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/globe.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

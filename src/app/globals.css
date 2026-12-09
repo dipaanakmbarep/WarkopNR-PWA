@@ -1,0 +1,945 @@
+@import "tailwindcss";
+
+:root {
+  --background: #FDFBF7;
+  --surface: rgba(255, 255, 255, 0.88);
+  --primary: #8B5E34;
+  --burlywood: #DEB887;
+  --accent: #A67645;
+  --text-primary: #2C1D11;
+  --text-secondary: #6B4F35;
+  --text-muted: #9A7D60;
+  --border: rgba(222, 184, 135, 0.50);
+  --card-radius: 16px;
+  --font-inter: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Luxury Motion Tokens */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-quart: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring-soft: cubic-bezier(0.2, 0.9, 0.25, 1.02);
+  --dur-page: 380ms;
+  --dur-card: 460ms;
+  --dur-chart-bar: 550ms;
+  --dur-chart-line: 700ms;
+  --dur-progress: 620ms;
+  --dur-cart: 480ms;
+  --dur-cart-item: 280ms;
+  --stagger-step: 55ms;
+}
+
+body {
+  background-color: var(--background);
+  background-image: 
+    radial-gradient(circle at 10% 10%, rgba(222, 184, 135, 0.25) 0px, transparent 45%),
+    radial-gradient(circle at 90% 10%, rgba(139, 94, 52, 0.10) 0px, transparent 45%),
+    radial-gradient(circle at 50% 50%, rgba(222, 184, 135, 0.15) 0px, transparent 60%),
+    radial-gradient(circle at 15% 90%, rgba(222, 184, 135, 0.20) 0px, transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(139, 94, 52, 0.08) 0px, transparent 45%);
+  background-attachment: fixed;
+  color: var(--text-primary);
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: clip;
+  font-family: var(--font-inter);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ========================================================
+   CLASSIC BROWN & WHITE SURFACES (Glassmorphism)
+   ======================================================== */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(222, 184, 135, 0.55);
+  border-radius: var(--card-radius);
+  box-shadow: 0 10px 25px -5px rgba(92, 61, 36, 0.08), 0 2px 6px -1px rgba(92, 61, 36, 0.04);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(222, 184, 135, 0.50);
+  border-radius: var(--card-radius);
+  box-shadow: 0 8px 24px -4px rgba(92, 61, 36, 0.07);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-card-hover {
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-card-hover:hover {
+  transform: translateY(-2px);
+  background: #FFFFFF;
+  border-color: #DEB887;
+  box-shadow: 0 14px 28px -4px rgba(92, 61, 36, 0.12), 0 0 16px 2px rgba(222, 184, 135, 0.25);
+}
+
+.glass-modal {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid #DEB887;
+  border-radius: var(--card-radius);
+  box-shadow: 0 25px 50px -12px rgba(44, 29, 17, 0.25), 0 0 0 1px rgba(222, 184, 135, 0.20);
+}
+
+.glass-sidebar {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-right: 1px solid rgba(222, 184, 135, 0.45);
+  box-shadow: 4px 0 24px rgba(92, 61, 36, 0.06);
+}
+
+.glass-header {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(222, 184, 135, 0.45);
+  box-shadow: 0 4px 20px rgba(92, 61, 36, 0.05);
+}
+
+.glass-container {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(222, 184, 135, 0.50);
+  box-shadow: 0 10px 25px -5px rgba(92, 61, 36, 0.08);
+}
+
+/* ========================================================
+   FORM CONTROLS & INPUTS
+   ======================================================== */
+.glass-input {
+  background: #FFFFFF;
+  border: 1px solid rgba(222, 184, 135, 0.70);
+  border-radius: 12px;
+  color: var(--text-primary);
+  font-size: 0.875rem;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-input:focus {
+  background: #FFFFFF;
+  border-color: #8B5E34;
+  box-shadow: 0 0 0 3px rgba(139, 94, 52, 0.20);
+  outline: none;
+}
+
+.glass-input::placeholder {
+  color: #9A7D60;
+}
+
+/* ========================================================
+   BADGES & PILLS
+   ======================================================== */
+.glass-badge {
+  background: rgba(222, 184, 135, 0.25);
+  border: 1px solid #DEB887;
+  color: #3B2616;
+  font-weight: 600;
+}
+
+.glass-badge-amber {
+  background: #FEF3C7;
+  border: 1px solid #FCD34D;
+  color: #92400E;
+  font-weight: 600;
+}
+
+.glass-badge-red {
+  background: #FEE2E2;
+  border: 1px solid #FCA5A5;
+  color: #991B1B;
+  font-weight: 600;
+}
+
+.glass-badge-cyan {
+  background: #E0F2FE;
+  border: 1px solid #7DD3FC;
+  color: #0369A1;
+  font-weight: 600;
+}
+
+/* ========================================================
+   BUTTONS
+   ======================================================== */
+.btn-primary {
+  background-color: var(--primary);
+  color: #FFFFFF;
+  font-weight: 700;
+  border-radius: 12px;
+  padding: 0.625rem 1.25rem;
+  box-shadow: 0 4px 12px -2px rgba(139, 94, 52, 0.30);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.btn-primary:hover {
+  background-color: #6F4824;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px -2px rgba(139, 94, 52, 0.35);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
+.btn-secondary {
+  background-color: #FFFFFF;
+  color: #4A321F;
+  border: 1px solid #DEB887;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 0.625rem 1.25rem;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.btn-secondary:hover {
+  background-color: rgba(222, 184, 135, 0.20);
+  border-color: #8B5E34;
+  color: #2C1D11;
+}
+
+.btn-mint {
+  background-color: rgba(222, 184, 135, 0.25);
+  color: #3B2616;
+  border: 1px solid #DEB887;
+  font-weight: 700;
+  border-radius: 12px;
+  transition: all 0.18s ease-in-out;
+  cursor: pointer;
+}
+
+.btn-mint:hover {
+  background-color: rgba(222, 184, 135, 0.40);
+  border-color: #8B5E34;
+}
+
+/* ========================================================
+   TOAST & FEEDBACK NOTIFICATIONS
+   ======================================================== */
+.glass-toast {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid #DEB887;
+  border-radius: 14px;
+  box-shadow: 0 10px 28px -5px rgba(44, 29, 17, 0.12);
+  color: var(--text-primary);
+}
+
+/* ========================================================
+   SKELETON SHIMMER LOADING
+   ======================================================== */
+@keyframes skeletonShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.glass-skeleton {
+  background: linear-gradient(90deg, #F5EBE0 25%, #EBD5B8 50%, #F5EBE0 75%);
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.6s ease-in-out infinite;
+  border-radius: 12px;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.animate-toast-in {
+  animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-badge-pop {
+  animation: badgePop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Custom Scrollbar & Focus-Visible Classic Brown */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #DEB887 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(222, 184, 135, 0.75);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #8B5E34;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(139, 94, 52, 0.55);
+  outline-offset: 2px;
+}
+
+/* ========================================================
+   DYNAMIC MICRO-ANIMATIONS (GPU-Accelerated)
+   ======================================================== */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes backdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes pageFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes cardFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes slideInFromLeft {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInFromBottom {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes dropdownEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes routeEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.994);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-route-enter {
+  animation: routeEnter var(--dur-page) var(--ease-luxury) backwards;
+  will-change: transform, opacity;
+}
+
+.animate-page-luxury {
+  animation: routeEnter var(--dur-page) var(--ease-luxury) both;
+  will-change: transform, opacity;
+}
+
+@keyframes cardSwipeIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-26px, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-card-swipe {
+  animation: cardSwipeIn var(--dur-card) var(--ease-luxury) backwards;
+  animation-delay: calc(var(--stagger-index, 0) * var(--stagger-step));
+  will-change: transform, opacity;
+}
+
+@keyframes chartBarGrow {
+  from {
+    opacity: 0.25;
+    transform: scaleY(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes chartLineReveal {
+  from {
+    opacity: 0;
+    clip-path: inset(-10px 100% -10px -10px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(-10px -10px -10px -10px);
+  }
+}
+
+@keyframes progressFill {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.animate-chart-bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: chartBarGrow var(--dur-chart-bar) var(--ease-luxury) backwards;
+  animation-delay: calc(var(--bar-index, 0) * 45ms + 160ms);
+}
+
+.animate-chart-line {
+  animation: chartLineReveal var(--dur-chart-line) var(--ease-quart) backwards;
+  animation-delay: 220ms;
+}
+
+.animate-progress-fill {
+  transform-origin: left center;
+  animation: progressFill var(--dur-progress) var(--ease-quart) backwards;
+  animation-delay: calc(var(--stagger-index, 0) * var(--stagger-step) + 180ms);
+}
+
+@keyframes cartPanelEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes cartItemIn {
+  from {
+    opacity: 0;
+    transform: translate3d(-14px, 0, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes cartDrawerUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-cart-enter {
+  animation: cartPanelEnter var(--dur-cart) var(--ease-luxury) backwards;
+  animation-delay: 110ms;
+  will-change: transform, opacity;
+}
+
+.animate-cart-item-in {
+  animation: cartItemIn var(--dur-cart-item) var(--ease-quart) backwards;
+  will-change: transform, opacity;
+}
+
+.animate-cart-drawer-up {
+  animation: cartDrawerUp 340ms var(--ease-spring-soft) backwards;
+  will-change: transform, opacity;
+}
+
+/* Staggered load delays for cards & grid elements */
+.stagger-1 {
+  animation-delay: 40ms;
+}
+
+.stagger-2 {
+  animation-delay: 80ms;
+}
+
+.stagger-3 {
+  animation-delay: 120ms;
+}
+
+.stagger-4 {
+  animation-delay: 160ms;
+}
+
+.animate-in {
+  animation: fadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-backdrop-in {
+  animation: backdropFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: opacity;
+}
+
+.animate-modal-card {
+  animation: modalScaleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-page-enter {
+  animation: pageFadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-card-enter {
+  animation: cardFadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+/* Micro-interaction: Subtle hover lift and active press feedback */
+.interactive-card {
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+  will-change: transform;
+}
+
+.interactive-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px -4px rgba(92, 61, 36, 0.12), 0 0 16px 2px rgba(222, 184, 135, 0.20);
+  border-color: #DEB887;
+}
+
+.interactive-btn {
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.14s ease;
+  will-change: transform;
+}
+
+.interactive-btn:active {
+  transform: scale(0.98);
+}
+
+.modal-enter {
+  animation: scaleIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.drawer-enter {
+  animation: slideInFromLeft 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.dropdown-enter {
+  animation: dropdownEnter 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ========================================================
+   TABULAR NUMERALS FOR FINANCIAL & TIME PRECISION
+   ======================================================== */
+.tabular-nums,
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========================================================
+   STATUS FEEDBACK MODAL & CART PULSE ANIMATIONS (PURE CSS + SVG)
+   ======================================================== */
+@keyframes statusCircleDraw {
+  from {
+    stroke-dashoffset: 176;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes statusCheckDraw {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes statusCrossDraw {
+  from {
+    stroke-dashoffset: 36;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes statusRingPulseSuccess {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.84);
+  }
+  70% {
+    opacity: 0.28;
+    transform: scale(1.22);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.32);
+  }
+}
+
+@keyframes statusRingPulseError {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.86);
+  }
+  70% {
+    opacity: 0.24;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+@keyframes statusSparkleBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  25% {
+    opacity: 0.95;
+    transform: translate(calc(-50% + var(--tx) * 0.55), calc(-50% + var(--ty) * 0.55)) scale(1.1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(0.4);
+  }
+}
+
+@keyframes errorShake {
+  0% {
+    opacity: 0;
+    transform: translateX(0) scale(0.96);
+  }
+  15% {
+    opacity: 1;
+    transform: translateX(-6px) scale(1);
+  }
+  32% {
+    transform: translateX(6px);
+  }
+  48% {
+    transform: translateX(-4px);
+  }
+  64% {
+    transform: translateX(4px);
+  }
+  80% {
+    transform: translateX(-2px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes cartPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(222, 184, 135, 0.55);
+  }
+  45% {
+    transform: scale(1.045);
+    box-shadow: 0 0 0 8px rgba(222, 184, 135, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(222, 184, 135, 0);
+  }
+}
+
+@keyframes progressShrink {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.status-svg-circle {
+  stroke-dasharray: 176;
+  stroke-dashoffset: 176;
+  animation: statusCircleDraw 450ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.status-svg-check {
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: statusCheckDraw 320ms cubic-bezier(0.22, 1, 0.36, 1) 200ms forwards;
+}
+
+.status-svg-cross-1 {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: statusCrossDraw 240ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+}
+
+.status-svg-cross-2 {
+  stroke-dasharray: 36;
+  stroke-dashoffset: 36;
+  animation: statusCrossDraw 240ms cubic-bezier(0.22, 1, 0.36, 1) 280ms forwards;
+}
+
+.status-ring-pulse-success {
+  animation: statusRingPulseSuccess 850ms cubic-bezier(0.16, 1, 0.3, 1) 120ms forwards;
+}
+
+.status-ring-pulse-error {
+  animation: statusRingPulseError 750ms cubic-bezier(0.16, 1, 0.3, 1) 100ms forwards;
+}
+
+.status-sparkle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  border-radius: 9999px;
+  pointer-events: none;
+  opacity: 0;
+  animation: statusSparkleBurst 760ms cubic-bezier(0.16, 1, 0.3, 1) 240ms forwards;
+}
+
+.animate-error-shake {
+  animation: errorShake 420ms cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-cart-pulse {
+  animation: cartPulse 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-progress-shrink {
+  transform-origin: left center;
+  animation-name: progressShrink;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+/* ========================================================
+   ACCESSIBILITY: PREFERS-REDUCED-MOTION
+   ======================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    transform: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .status-svg-circle,
+  .status-svg-check,
+  .status-svg-cross-1,
+  .status-svg-cross-2 {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+
+  .status-sparkle {
+    opacity: 0 !important;
+    animation: none !important;
+  }
+
+  .animate-route-enter,
+  .animate-page-luxury,
+  .animate-card-swipe,
+  .animate-chart-bar,
+  .animate-chart-line,
+  .animate-progress-fill,
+  .animate-cart-enter,
+  .animate-cart-item-in,
+  .animate-cart-drawer-up {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+}
+
+/* ========================================================
+   CRITICAL THERMAL RECEIPT PRINT STYLES (58mm / 80mm)
+   DO NOT MODIFY OR ADD GLASS STYLES TO THIS SECTION
+   ======================================================== */
+@media print {
+  @page {
+    margin: 0;
+    size: auto;
+  }
+
+  html, body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  body * {
+    visibility: hidden;
+  }
+
+  /* Hilangkan seluruh elemen non-cetak dan layout navigasi aplikasi */
+  .no-print,
+  aside,
+  nav,
+  header,
+  footer,
+  button {
+    display: none !important;
+  }
+
+  /* Reset kontainer leluhur modal agar tidak membatasi tinggi atau overflow */
+  .fixed,
+  div:has(#receipt-print-area) {
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  #receipt-print-area,
+  #receipt-print-area * {
+    visibility: visible;
+  }
+
+  #receipt-print-area {
+    position: relative !important;
+    display: block !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 80mm !important;
+    margin: 0 auto !important;
+    padding: 8px 10px !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace !important;
+    font-size: 11px !important;
+    line-height: 1.35 !important;
+    page-break-inside: auto;
+  }
+
+  /* Kompatibilitas optimal untuk printer thermal ukuran 58mm */
+  @media (max-width: 65mm) {
+    #receipt-print-area {
+      max-width: 58mm !important;
+      padding: 4px 6px !important;
+      font-size: 10px !important;
+    }
+  }
+}
