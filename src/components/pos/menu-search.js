@@ -42,7 +42,7 @@ export default function MenuSearch({
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder="Cari menu warkop (kopi, teh, mie, nasi, roti)..."
-            className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-[#DEB887]/70 text-[#2C1D11] placeholder-[#9A7D60] text-xs focus:outline-none focus:ring-2 focus:ring-[#8B5E34]/25 focus:border-[#8B5E34] transition-all"
+            className="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-[#DEB887]/70 text-[#2C1D11] placeholder-[#9A7D60] text-xs input-focus-glow"
             aria-label="Cari menu"
           />
 

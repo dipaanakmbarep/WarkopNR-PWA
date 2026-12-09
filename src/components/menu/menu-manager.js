@@ -433,7 +433,7 @@ export default function MenuManager({ initialMenus = [] }) {
                   key={menu.id}
                   data-testid="menu-card"
                   style={{ "--stagger-index": Math.min(index + 6, 12) }}
-                  className={`rounded-2xl p-4.5 border transition-all flex flex-col justify-between relative shadow-md interactive-card animate-card-swipe ${
+                  className={`group rounded-2xl p-4.5 border transition-all flex flex-col justify-between relative shadow-md interactive-card animate-card-swipe ${
                     menu.is_active
                       ? "bg-white/85 backdrop-blur-md border-[#DEB887]/50 hover:border-[#DEB887] hover:shadow-xl"
                       : "border-[#DEB887]/30 bg-[#FAF6F0]/60 backdrop-blur-md opacity-75"
@@ -446,7 +446,7 @@ export default function MenuManager({ initialMenus = [] }) {
                         {imageUrl ? (
                           <div className="w-12 h-12 rounded-xl overflow-hidden border border-[#DEB887]/40 shrink-0 bg-[#FAF6F0]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={imageUrl} alt={menu.name} className="w-full h-full object-cover" />
+                            <img src={imageUrl} alt={menu.name} className="w-full h-full object-cover menu-img-zoom" />
                           </div>
                         ) : (
                           <div className="w-12 h-12 rounded-xl bg-[#FAF6F0] border border-[#DEB887]/50 flex items-center justify-center text-[#8B5E34] shrink-0">

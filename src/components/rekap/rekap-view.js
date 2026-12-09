@@ -974,7 +974,10 @@ export default function RekapView({ initialData, isOwner, userName }) {
                 </svg>
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#8B5E34] tracking-tight leading-tight">
+            <div
+              style={{ "--stagger-index": 2 }}
+              className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#8B5E34] tracking-tight leading-tight animate-kpi-number"
+            >
               {formatRupiah(data.totalRevenue)}
             </div>
           </div>
@@ -997,7 +1000,10 @@ export default function RekapView({ initialData, isOwner, userName }) {
                 </svg>
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight">
+            <div
+              style={{ "--stagger-index": 3 }}
+              className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight animate-kpi-number"
+            >
               {formatRupiah(data.cashRevenue)}
             </div>
           </div>
@@ -1020,7 +1026,10 @@ export default function RekapView({ initialData, isOwner, userName }) {
                 </svg>
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight">
+            <div
+              style={{ "--stagger-index": 4 }}
+              className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight animate-kpi-number"
+            >
               {formatRupiah(data.qrisRevenue)}
             </div>
           </div>
@@ -1043,7 +1052,10 @@ export default function RekapView({ initialData, isOwner, userName }) {
                 </svg>
               </div>
             </div>
-            <div className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight">
+            <div
+              style={{ "--stagger-index": 5 }}
+              className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight animate-kpi-number"
+            >
               {formatRupiah(data.totalCount > 0 ? Math.round(data.totalRevenue / data.totalCount) : 0)}
             </div>
           </div>

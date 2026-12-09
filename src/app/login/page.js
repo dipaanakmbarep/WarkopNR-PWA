@@ -5,6 +5,7 @@
 
 import { Suspense } from "react";
 import LoginForm from "@/components/auth/login-form";
+import LoginSplashScreen from "@/components/auth/login-splash-screen";
 
 export const metadata = {
   title: "Login — Warkop NR POS",
@@ -12,12 +13,15 @@ export const metadata = {
 };
 
 /**
- * Halaman Server Component untuk rute /login dengan latar belakang dekoratif dan Suspense boundary.
- * @returns {JSX.Element} Tampilan halaman masuk beserta fallback loading sementara.
+ * Halaman Server Component untuk rute /login dengan Splash Screen animasi kedai kopi, latar dekoratif, dan Suspense boundary.
+ * @returns {JSX.Element} Tampilan splash screen beserta form login.
  */
 export default function LoginPage() {
   return (
     <main className="min-h-screen flex items-center justify-center p-4 sm:p-6 lg:p-8 relative overflow-hidden bg-[#FDFBF7] text-[#2C1D11]">
+      {/* Splash Screen Animasi Kopi Klasik (1x per sesi browser, aman terhadap E2E & reduced-motion) */}
+      <LoginSplashScreen />
+
       {/* Background Ambient Radial Glows */}
       <div className="fixed top-1/4 left-1/3 w-[500px] h-[500px] bg-[#DEB887]/25 rounded-full blur-3xl pointer-events-none -z-10" />
       <div className="fixed bottom-10 right-1/4 w-[450px] h-[450px] bg-[#8B5E34]/12 rounded-full blur-3xl pointer-events-none -z-10" />

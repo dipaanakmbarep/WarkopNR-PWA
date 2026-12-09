@@ -132,9 +132,9 @@ export default function CartPanel({
           type="button"
           disabled={isEmpty}
           onClick={onProceedToCheckout}
-          className={`w-full py-3 px-4 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 active:scale-95 ${
+          className={`w-full py-3 px-4 rounded-xl font-bold text-xs transition-all flex items-center justify-center gap-2 ${
             !isEmpty
-              ? "bg-[#8B5E34] hover:bg-[#6F4824] active:bg-[#5C3C1D] text-white shadow-md shadow-[#2C1D11]/10 cursor-pointer font-black uppercase tracking-wider"
+              ? "bg-[#8B5E34] hover:bg-[#6F4824] active:bg-[#5C3C1D] text-white shadow-md shadow-[#2C1D11]/10 cursor-pointer font-black uppercase tracking-wider btn-sheen"
               : "bg-[#FAF6F0] text-[#9A7D60] border border-[#DEB887]/30 cursor-not-allowed select-none"
           }`}
           aria-label="Lanjut ke Pembayaran"

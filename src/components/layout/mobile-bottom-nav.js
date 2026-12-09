@@ -7,7 +7,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useActionState } from "react";
+import { useState } from "react";
 import { logoutAction } from "@/app/actions/auth";
 
 /**
@@ -18,7 +18,24 @@ import { logoutAction } from "@/app/actions/auth";
 export default function MobileBottomNav({ profile }) {
   const pathname = usePathname();
   const isOwner = profile?.role === "owner";
-  const [, formAction, isPending] = useActionState(logoutAction, null);
+  const [isPending, setIsPending] = useState(false);
+
+  // Bersihkan overflow body lalu reset penuh ke /login saat tombol Keluar mobile ditekan
+  const handleLogout = async (e) => {
+    e.preventDefault();
+    if (isPending) return;
+    setIsPending(true);
+    if (typeof document !== "undefined") {
+      document.body.style.overflow = "";
+    }
+    try {
+      await logoutAction();
+    } finally {
+      // Reset penuh Client Router Cache & state halaman login setelah logout
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/login");
+    }
+  };
 
   const isDashboardActive = pathname === "/";
   const isPosActive = pathname.startsWith("/pos");
@@ -128,7 +145,7 @@ export default function MobileBottomNav({ profile }) {
         )}
 
         {/* Logout (Mobile) */}
-        <form action={formAction}>
+        <form onSubmit={handleLogout}>
           <button
             type="submit"
             disabled={isPending}

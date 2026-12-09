@@ -5,19 +5,40 @@
  * Hubungan modul: Digunakan di AppSidebar dan MobileDrawer serta memanggil logoutAction (src/app/actions/auth.js).
  */
 
-import { useActionState } from "react";
+import { useState } from "react";
 import { logoutAction } from "@/app/actions/auth";
 
 /**
- * Komponen tombol submit form untuk mengakhiri sesi pengguna secara bersih.
- * @param {{ compact?: boolean }} props Opsi ukuran tombol ringkas untuk sidebar.
+ * Komponen tombol submit form untuk mengakhiri sesi pengguna secara bersih dan mereset Router Cache client.
+ * @param {{ compact?: boolean, onBeforeLogout?: Function }} props Opsi ukuran tombol ringkas dan callback pembersih overlay sebelum logout.
  * @returns {JSX.Element} Form tombol keluar sistem.
  */
-export default function LogoutButton({ compact = false }) {
-  const [, formAction, isPending] = useActionState(logoutAction, null);
+export default function LogoutButton({ compact = false, onBeforeLogout }) {
+  const [isPending, setIsPending] = useState(false);
+
+  // Tangani submit logout dengan pembersihan drawer/overflow dan navigasi penuh window.location.assign
+  const handleLogout = async (e) => {
+    e.preventDefault();
+    if (isPending) return;
+    setIsPending(true);
+
+    // Tutup drawer atau modal yang masih terbuka dan pastikan body tidak terkunci overflow: hidden
+    onBeforeLogout?.();
+    if (typeof document !== "undefined") {
+      document.body.style.overflow = "";
+    }
+
+    try {
+      await logoutAction();
+    } finally {
+      // Lakukan full page reload ke /login untuk menghapus total React/Next Client Router Cache & Activity state
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.assign("/login");
+    }
+  };
 
   return (
-    <form action={formAction} className="w-full">
+    <form onSubmit={handleLogout} className="w-full">
       <button
         type="submit"
         disabled={isPending}

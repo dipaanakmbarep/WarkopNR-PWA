@@ -205,7 +205,7 @@ export default function MobileDrawer({
           </div>
 
           {/* Logout Button */}
-          <LogoutButton compact={false} />
+          <LogoutButton compact={false} onBeforeLogout={onClose} />
         </div>
       </div>
     </div>

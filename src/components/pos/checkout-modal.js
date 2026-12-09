@@ -536,7 +536,7 @@ export default function CheckoutModal({
                     }}
                     placeholder="0"
                     disabled={isProcessing || isInDoubt}
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#DEB887]/70 text-[#2C1D11] font-mono tabular-nums text-sm focus:outline-none focus:ring-2 focus:ring-[#8B5E34]/25 focus:border-[#8B5E34] disabled:opacity-60 placeholder-[#9A7D60]"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-[#DEB887]/70 text-[#2C1D11] font-mono tabular-nums text-sm input-focus-glow disabled:opacity-60 placeholder-[#9A7D60]"
                   />
                 </div>
               </div>
@@ -673,8 +673,8 @@ export default function CheckoutModal({
               isSubmitDisabled
                 ? "bg-[#FAF6F0] text-[#9A7D60] border border-[#DEB887]/30 cursor-not-allowed"
                 : isInDoubt
-                ? "bg-amber-500 hover:bg-amber-600 text-white shadow-md cursor-pointer font-black"
-                : "bg-[#8B5E34] hover:bg-[#6F4824] active:bg-[#5C3C1D] text-white font-black cursor-pointer shadow-md"
+                ? "bg-amber-500 hover:bg-amber-600 text-white shadow-md cursor-pointer font-black btn-sheen"
+                : "bg-[#8B5E34] hover:bg-[#6F4824] active:bg-[#5C3C1D] text-white font-black cursor-pointer shadow-md btn-sheen"
             }`}
           >
             {isProcessing ? (

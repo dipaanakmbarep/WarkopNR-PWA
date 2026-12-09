@@ -299,7 +299,7 @@ function MenuFormContent({ menu, isEdit, onClose, onSaved, onSuccess }) {
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Contoh: Kopi Susu Aren"
-          className="w-full px-3.5 py-2.5 bg-white border border-[#DEB887]/70 rounded-xl text-xs text-[#2C1D11] placeholder-[#9A7D60] focus:ring-2 focus:ring-[#8B5E34]/25 focus:border-[#8B5E34] focus:outline-none transition-colors"
+          className="w-full px-3.5 py-2.5 bg-white border border-[#DEB887]/70 rounded-xl text-xs text-[#2C1D11] placeholder-[#9A7D60] input-focus-glow"
           required
         />
       </div>
@@ -335,7 +335,7 @@ function MenuFormContent({ menu, isEdit, onClose, onSaved, onSuccess }) {
           onChange={(e) => setDescription(e.target.value)}
           placeholder="Deskripsi singkat mengenai menu ini..."
           rows={2}
-          className="w-full px-3.5 py-2.5 bg-white border border-[#DEB887]/70 rounded-xl text-xs text-[#2C1D11] placeholder-[#9A7D60] focus:ring-2 focus:ring-[#8B5E34]/25 focus:border-[#8B5E34] focus:outline-none transition-colors"
+          className="w-full px-3.5 py-2.5 bg-white border border-[#DEB887]/70 rounded-xl text-xs text-[#2C1D11] placeholder-[#9A7D60] input-focus-glow"
         />
       </div>
 
@@ -353,7 +353,7 @@ function MenuFormContent({ menu, isEdit, onClose, onSaved, onSuccess }) {
             value={price}
             onChange={(e) => setPrice(e.target.value)}
             placeholder="Contoh: 10000"
-            className="w-full px-3.5 py-2.5 bg-white border border-[#DEB887]/70 rounded-xl text-xs font-mono text-[#2C1D11] placeholder-[#9A7D60] focus:ring-2 focus:ring-[#8B5E34]/25 focus:border-[#8B5E34] focus:outline-none transition-colors"
+            className="w-full px-3.5 py-2.5 bg-white border border-[#DEB887]/70 rounded-xl text-xs font-mono text-[#2C1D11] placeholder-[#9A7D60] input-focus-glow"
             required
           />
         </div>
@@ -370,7 +370,7 @@ function MenuFormContent({ menu, isEdit, onClose, onSaved, onSuccess }) {
             value={stock}
             onChange={(e) => setStock(e.target.value)}
             placeholder="0"
-            className="w-full px-3.5 py-2.5 bg-white border border-[#DEB887]/70 rounded-xl text-xs font-mono text-[#2C1D11] focus:ring-2 focus:ring-[#8B5E34]/25 focus:border-[#8B5E34] focus:outline-none transition-colors"
+            className="w-full px-3.5 py-2.5 bg-white border border-[#DEB887]/70 rounded-xl text-xs font-mono text-[#2C1D11] input-focus-glow"
             required
           />
         </div>
@@ -406,7 +406,7 @@ function MenuFormContent({ menu, isEdit, onClose, onSaved, onSuccess }) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-[#8B5E34] rounded-xl hover:bg-[#6F4824] active:bg-[#5C3C1D] disabled:opacity-50 transition shadow-xs cursor-pointer"
+          className="flex items-center gap-2 px-5 py-2 text-xs font-bold text-white bg-[#8B5E34] rounded-xl hover:bg-[#6F4824] active:bg-[#5C3C1D] disabled:opacity-50 transition shadow-xs cursor-pointer btn-sheen"
         >
           {isSubmitting && (
             <svg className="w-3.5 h-3.5 animate-spin text-white" fill="none" viewBox="0 0 24 24">

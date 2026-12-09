@@ -7,7 +7,8 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { validateLoginInput, normalizeEmail } from "@/lib/validation/auth";
-import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { revalidatePath } from "next/cache";
 import { logRuntimeWarn, logAppError } from "@/lib/utils/logger";
 
 const DB_UNREACHABLE_MESSAGE =
@@ -201,14 +202,30 @@ export async function loginAction(prevState, formData) {
 }
 
 /**
- * Server action untuk logout dan membersihkan session secara tuntas.
+ * Server action untuk logout, membersihkan cookie sesi Supabase (sb-*), dan merevalidasi cache layout.
+ * @returns {Promise<{ success: boolean }>} Status selesai logout agar client melakukan navigasi bersih.
  */
 export async function logoutAction() {
   try {
     const supabase = await createClient();
     await supabase.auth.signOut();
   } catch (err) {
-    logRuntimeWarn("actions/auth/logoutAction", "Gagal memanggil signOut ke server, tetap lanjut redirect /login", err);
+    logRuntimeWarn("actions/auth/logoutAction", "Gagal memanggil signOut ke server, tetap lanjut bersihkan cookie", err);
   }
-  redirect("/login");
+
+  // Hapus seluruh cookie sesi Supabase secara eksplisit agar browser tidak mengirim token usang
+  try {
+    const cookieStore = await cookies();
+    for (const cookie of cookieStore.getAll()) {
+      if (cookie.name.startsWith("sb-") || cookie.name.includes("-auth-token")) {
+        cookieStore.set(cookie.name, "", { path: "/", maxAge: 0 });
+      }
+    }
+  } catch (err) {
+    logRuntimeWarn("actions/auth/logoutAction", "Gagal membersihkan cookie sb-* secara manual", err);
+  }
+
+  // Revalidasi seluruh layout agar state Server Component dan cache rute ikut direset
+  revalidatePath("/", "layout");
+  return { success: true };
 }

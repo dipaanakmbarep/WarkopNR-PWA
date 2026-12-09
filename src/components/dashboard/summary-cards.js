@@ -32,7 +32,10 @@ export default function SummaryCards({ data, isOwner }) {
               </svg>
             </div>
           </div>
-          <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight">
+          <p
+            style={{ "--stagger-index": 0 }}
+            className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight animate-kpi-number"
+          >
             {formatRupiah(totalRevenue)}
           </p>
         </div>
@@ -58,7 +61,10 @@ export default function SummaryCards({ data, isOwner }) {
               </svg>
             </div>
           </div>
-          <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight">
+          <p
+            style={{ "--stagger-index": 1 }}
+            className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight animate-kpi-number"
+          >
             {totalCount} <span className="text-xs font-semibold text-[#6B4F35]">struk</span>
           </p>
         </div>
@@ -84,7 +90,10 @@ export default function SummaryCards({ data, isOwner }) {
               </svg>
             </div>
           </div>
-          <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight">
+          <p
+            style={{ "--stagger-index": 2 }}
+            className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight animate-kpi-number"
+          >
             {formatRupiah(cashRevenue)}
           </p>
         </div>
@@ -110,7 +119,10 @@ export default function SummaryCards({ data, isOwner }) {
               </svg>
             </div>
           </div>
-          <p className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight">
+          <p
+            style={{ "--stagger-index": 3 }}
+            className="text-xl sm:text-2xl font-bold font-mono tabular-nums text-[#2C1D11] tracking-tight leading-tight animate-kpi-number"
+          >
             {formatRupiah(qrisRevenue)}
           </p>
         </div>

@@ -5,7 +5,7 @@
  * Hubungan modul: Dirender oleh src/app/login/page.js, memanggil Server Action loginAction (src/app/actions/auth.js), dan memakai StatusFeedbackModal.
  */
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { loginAction } from "@/app/actions/auth";
 import AppLogo from "@/components/ui/app-logo";
@@ -24,6 +24,7 @@ export default function LoginForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [dismissedErrorKey, setDismissedErrorKey] = useState(null);
   const [dismissedSuccessTs, setDismissedSuccessTs] = useState(null);
+  const handledSuccessTsRef = useRef(null);
 
   const [state, formAction, isPending] = useActionState(loginAction, null);
 
@@ -45,13 +46,22 @@ export default function LoginForm() {
     ? `query:${queryErrorMessage}`
     : null;
   const isErrorModalOpen = Boolean(currentErrorKey && dismissedErrorKey !== currentErrorKey);
-  const isLoginSuccess = Boolean(state?.success && state?.redirectTo);
+  const isLoginSuccess = Boolean(state?.success === true && state?.redirectTo);
   const isSuccessModalOpen = Boolean(isLoginSuccess && dismissedSuccessTs !== state?.timestamp);
   const isFormLocked = isPending || isLoginSuccess;
 
+  // Pastikan kunci scroll body tidak tersisa dari portal modal sebelumnya saat berada di /login
   useEffect(() => {
-    if (!state?.success || !state?.redirectTo) return;
+    document.body.style.overflow = "";
+  }, []);
+
+  // Navigasi hanya jika loginAction benar-benar mengembalikan success === true
+  useEffect(() => {
+    if (state?.success !== true || !state?.redirectTo) return;
+    if (handledSuccessTsRef.current === state.timestamp) return;
+
     const timer = setTimeout(() => {
+      handledSuccessTsRef.current = state.timestamp;
       setDismissedSuccessTs(state.timestamp);
       router.replace(state.redirectTo);
     }, 750);
@@ -142,7 +152,7 @@ export default function LoginForm() {
                 autoComplete="email"
                 placeholder="nama@warkopnr.com"
                 disabled={isFormLocked}
-                className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#DEB887]/75 text-[#2C1D11] placeholder:text-[#9A7D60] text-sm focus:outline-none focus:ring-4 focus:ring-[#DEB887]/40 focus:border-[#8B5E34] transition-all duration-200 disabled:opacity-50"
+                className="w-full px-4 py-2.5 rounded-xl bg-white border border-[#DEB887]/75 text-[#2C1D11] placeholder:text-[#9A7D60] text-sm input-focus-glow disabled:opacity-50"
               />
             </div>
           </div>
@@ -160,7 +170,7 @@ export default function LoginForm() {
                 autoComplete="current-password"
                 placeholder="••••••••"
                 disabled={isFormLocked}
-                className="w-full px-4 py-2.5 pr-11 rounded-xl bg-white border border-[#DEB887]/75 text-[#2C1D11] placeholder:text-[#9A7D60] text-sm focus:outline-none focus:ring-4 focus:ring-[#DEB887]/40 focus:border-[#8B5E34] transition-all duration-200 disabled:opacity-50"
+                className="w-full px-4 py-2.5 pr-11 rounded-xl bg-white border border-[#DEB887]/75 text-[#2C1D11] placeholder:text-[#9A7D60] text-sm input-focus-glow disabled:opacity-50"
               />
               <button
                 type="button"
@@ -186,7 +196,7 @@ export default function LoginForm() {
           <button
             type="submit"
             disabled={isFormLocked}
-            className="w-full py-3 px-4 rounded-xl bg-[#8B5E34] hover:bg-[#6F4824] active:bg-[#5C3C1D] hover:-translate-y-0.5 text-white font-bold text-sm shadow-md shadow-[#8B5E34]/25 hover:shadow-lg hover:shadow-[#8B5E34]/30 active:scale-[0.98] transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none mt-2 flex items-center justify-center gap-2 cursor-pointer"
+            className="w-full py-3 px-4 rounded-xl bg-[#8B5E34] hover:bg-[#6F4824] active:bg-[#5C3C1D] hover:-translate-y-0.5 text-white font-bold text-sm shadow-md shadow-[#8B5E34]/25 hover:shadow-lg hover:shadow-[#8B5E34]/30 transition-all duration-200 disabled:opacity-50 disabled:pointer-events-none mt-2 flex items-center justify-center gap-2 cursor-pointer btn-sheen"
           >
             {isPending ? (
               <>
