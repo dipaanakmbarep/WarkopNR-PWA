@@ -1,30 +1,51 @@
 "use client";
 
 /**
- * File ini dibuat untuk: Menampilkan layar pembuka (splash screen) animasi SVG + CSS bertema kedai kopi klasik 1x per sesi browser sebelum form /login aktif penuh.
- * Hubungan modul: Dirender oleh src/app/login/page.js dan menggunakan token animasi `.splash-*` pada src/app/globals.css.
+ * File ini dibuat untuk: Menampilkan Splash Screen animasi SVG + CSS bertema kedai kopi klasik paling awal di level global pada pembukaan awal tiap tab/sesi untuk semua rute (belum maupun sudah login).
+ * Hubungan modul: Dipasang di RootLayout (src/app/layout.js), memakai token animasi `.splash-*` pada globals.css, dan direset saat logout di LogoutButton & MobileBottomNav.
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SPLASH_STORAGE_KEY = "warkopnr_login_splash_shown";
-const SPLASH_VISIBLE_MS = 2650;
+const SPLASH_STORAGE_KEY = "warkopnr_app_splash_done";
+const SPLASH_VISIBLE_MS = 2600;
 const SPLASH_EXIT_MS = 450;
 const SPLASH_SKIP_EXIT_MS = 220;
 
 /**
- * Komponen pembatas (gate) Splash Screen animasi kedai kopi klasik (Pure SVG + CSS Keyframes).
- * Menjamin alur ketat Splash -> Login: form login tidak di-mount sebelum splash mulai keluar,
- * aman terhadap SSR hydration, menghormati prefers-reduced-motion, tampil maksimal 1x per sesi, dan dapat dilewati.
- * @param {{ children: React.ReactNode }} props Konten form login yang baru aktif setelah fase splash selesai.
- * @returns {JSX.Element} Splash screen animatif serta form login ketika fase keluar/selesai.
+ * Menandai di sessionStorage tab aktif bahwa splash screen pembuka sudah selesai atau dilewati.
  */
-export default function LoginSplashScreen({ children }) {
-  // Phase: "visible" (SSR & awal mount) -> "exiting" (transisi keluar + mount Login) -> "done" (unmount splash)
+function markSplashDone() {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(SPLASH_STORAGE_KEY, "1");
+  } catch {
+    // Abaikan jika sessionStorage dibatasi mode privat peramban
+  }
+}
+
+/**
+ * Memulihkan scroll body agar halaman di bawah overlay splash kembali dapat digulir normal.
+ */
+function unlockBodyScroll() {
+  if (typeof document !== "undefined" && document.body) {
+    document.body.style.overflow = "";
+  }
+}
+
+/**
+ * Komponen Global App Splash Screen (Pure SVG + CSS Keyframes) sebagai gerbang pembuka awal aplikasi.
+ * Muncul pertama kali saat web dibuka di tab baru pada rute mana pun (/login maupun /, /pos, /menu, /rekap, /transaksi),
+ * mengunci interaksi & scroll lapisan bawah selama tampil, lalu langsung unmount setelah selesai/dilewati.
+ * @returns {JSX.Element|null} Overlay splash screen penuh layar atau null setelah selesai.
+ */
+export default function AppSplashScreen() {
+  // Phase: "visible" (identik SSR & mount awal agar bebas kilasan & bebas hydration mismatch) -> "exiting" -> "done"
   const [phase, setPhase] = useState("visible");
   const visibleTimerRef = useRef(null);
   const exitTimerRef = useRef(null);
   const rafRef = useRef(null);
+  const splashRef = useRef(null);
 
   // Bersihkan seluruh timer dan animation frame yang tertunda saat unmount atau skip
   const clearAllTimers = useCallback(() => {
@@ -42,14 +63,11 @@ export default function LoginSplashScreen({ children }) {
     }
   }, []);
 
-  // Lewati splash lebih cepat dengan transisi keluar halus sambil langsung menampilkan form login
+  // Lewati splash lebih cepat saat tombol "Lewati" ditekan lalu langsung unmount setelah transisi keluar
   const handleSkip = useCallback(() => {
     clearAllTimers();
-    try {
-      sessionStorage.setItem(SPLASH_STORAGE_KEY, "1");
-    } catch {
-      // Abaikan jika sessionStorage dibatasi oleh mode privat browser
-    }
+    markSplashDone();
+    unlockBodyScroll();
     setPhase("exiting");
     exitTimerRef.current = setTimeout(() => {
       setPhase("done");
@@ -66,12 +84,12 @@ export default function LoginSplashScreen({ children }) {
 
     let alreadyShown = false;
     try {
-      alreadyShown = sessionStorage.getItem(SPLASH_STORAGE_KEY) === "1";
+      alreadyShown = window.sessionStorage.getItem(SPLASH_STORAGE_KEY) === "1";
     } catch {
       alreadyShown = false;
     }
 
-    // Jika reduced-motion aktif atau splash sudah tampil pada sesi ini, langsung aktifkan form Login via rAF
+    // Jika reduced-motion aktif atau splash sudah tampil pada tab sesi ini, langsung tutup via rAF
     if (prefersReducedMotion || alreadyShown) {
       rafRef.current = window.requestAnimationFrame(() => {
         setPhase("done");
@@ -81,14 +99,32 @@ export default function LoginSplashScreen({ children }) {
       };
     }
 
-    // 2. Tandai sudah tampil di sesi ini dan jalankan koreografi ketat 2650ms -> keluar 450ms -> selesai
-    try {
-      sessionStorage.setItem(SPLASH_STORAGE_KEY, "1");
-    } catch {
-      // Tetap lanjutkan jika storage tidak tersedia
+    // 2. Kunci scroll body dan blokir kebocoran tombol keyboard ke elemen di bawah splash selama tampil
+    if (typeof document !== "undefined" && document.body) {
+      document.body.style.overflow = "hidden";
     }
 
+    const handleKeyDown = (event) => {
+      const targetInsideSplash =
+        splashRef.current && event.target instanceof Node && splashRef.current.contains(event.target);
+
+      // Izinkan aktivasi tombol di dalam splash (mis. tombol "Lewati"), cegah Enter/Space/Tab bocor ke bawah
+      if (targetInsideSplash && (event.key === "Enter" || event.key === " ")) {
+        return;
+      }
+      if (event.key === "Enter" || event.key === " " || event.key === "Tab") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown, true);
+
+    // 3. Jalankan durasi penuh splash (~2.6 detik), lalu simpan status, buka kunci, dan unmount mulus
     visibleTimerRef.current = setTimeout(() => {
+      markSplashDone();
+      unlockBodyScroll();
+      window.removeEventListener("keydown", handleKeyDown, true);
       setPhase("exiting");
       exitTimerRef.current = setTimeout(() => {
         setPhase("done");
@@ -96,29 +132,30 @@ export default function LoginSplashScreen({ children }) {
     }, SPLASH_VISIBLE_MS);
 
     return () => {
+      window.removeEventListener("keydown", handleKeyDown, true);
       clearAllTimers();
+      unlockBodyScroll();
     };
   }, [clearAllTimers]);
 
+  // Unmount total dari DOM setelah splash selesai agar tidak menghalangi interaksi halaman
+  if (phase === "done") {
+    return null;
+  }
+
   const isExiting = phase === "exiting";
-  const showSplashOverlay = phase !== "done";
-  const shouldMountChildren = phase !== "visible";
 
   return (
-    <>
-      {/* Form Login baru di-mount saat splash mulai keluar agar tidak bocor atau menerima fokus prematur */}
-      {shouldMountChildren ? children : null}
-
-      {/* Overlay Splash Screen penuh layar dengan latar solid krem hangat hingga selesai */}
-      {showSplashOverlay && (
-        <div
-          role="status"
-          aria-live="polite"
-          aria-label="Memuat Warkop Nikmat Rasa"
-          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 overflow-hidden select-none bg-[#FAF6F0] bg-gradient-to-br from-[#FAF6F0] via-[#F4E6D3] to-[#DEB887]/80 text-[#2C1A0E] ${
-            isExiting ? "splash-exit-out pointer-events-none" : ""
-          }`}
-        >
+    <div
+      ref={splashRef}
+      data-testid="global-splash-screen"
+      role="status"
+      aria-live="polite"
+      aria-label="Memuat Warkop Nikmat Rasa"
+      className={`fixed inset-0 z-[9999] flex flex-col items-center justify-center px-6 overflow-hidden select-none bg-[#FAF6F0] bg-gradient-to-br from-[#FAF6F0] via-[#F4E6D3] to-[#EAD1B0] text-[#2C1A0E] ${
+        isExiting ? "splash-exit-out pointer-events-none" : "pointer-events-auto"
+      }`}
+    >
       {/* Ambient Rotating Rings & Decorative Coffee Beans Background */}
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
         <div className="w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] rounded-full border border-[#DEB887]/55 border-dashed splash-ring-spin" />
@@ -280,8 +317,6 @@ export default function LoginSplashScreen({ children }) {
       >
         Lewati
       </button>
-        </div>
-      )}
-    </>
+    </div>
   );
 }

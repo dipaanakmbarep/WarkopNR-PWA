@@ -6,6 +6,7 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import ServiceWorkerRegister from "@/components/pwa/service-worker-register";
+import AppSplashScreen from "@/components/ui/app-splash-screen";
 
 // Muat Google Font Inter agar tipografi antarmuka dan angka transaksi terbaca jelas
 const inter = Inter({
@@ -40,6 +41,8 @@ export default function RootLayout({ children }) {
       <body className={`${inter.className} antialiased selection:bg-[#DEB887]/35 selection:text-[#2C1D11]`}>
         {/* Daftarkan Service Worker secara aman jika fitur aktif */}
         <ServiceWorkerRegister />
+        {/* Gerbang pembuka global: tampil pertama kali saat tab/sesi baru dibuka di rute mana pun */}
+        <AppSplashScreen />
         {children}
       </body>
     </html>

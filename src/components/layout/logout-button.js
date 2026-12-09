@@ -31,9 +31,9 @@ export default function LogoutButton({ compact = false, onBeforeLogout }) {
     try {
       await logoutAction();
     } finally {
-      // Hapus penanda splash agar sesi baru setelah logout bersih memutar ulang alur Splash -> Login
+      // Hapus penanda splash global agar sesi baru setelah logout bersih memutar ulang AppSplashScreen
       try {
-        window.sessionStorage.removeItem("warkopnr_login_splash_shown");
+        window.sessionStorage.removeItem("warkopnr_app_splash_done");
       } catch {
         // Abaikan jika sessionStorage diblokir browser
       }
