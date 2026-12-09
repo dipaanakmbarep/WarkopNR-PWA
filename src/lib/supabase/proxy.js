@@ -120,6 +120,12 @@ export async function updateSession(request) {
     return NextResponse.next({ request });
   }
 
+  // Fast-path rute terproteksi tanpa cookie sb-: langsung redirect ke /login tanpa round-trip Auth
+  if (!isLoginPage && !hasSupabaseCookie) {
+    url.pathname = "/login";
+    return NextResponse.redirect(url);
+  }
+
   let supabaseResponse = NextResponse.next({
     request,
   });

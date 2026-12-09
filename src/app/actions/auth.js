@@ -5,6 +5,7 @@
  * Hubungan modul: Dipanggil oleh AuthenticatedLayout, halaman rute terlindungi, LoginForm, dan LogoutButton dengan kueri Supabase Auth & tabel profiles.
  */
 
+import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { validateLoginInput, normalizeEmail } from "@/lib/validation/auth";
 import { cookies } from "next/headers";
@@ -58,10 +59,10 @@ function isStaleRefreshTokenError(err) {
 }
 
 /**
- * Mengambil data user yang sedang login beserta profilnya dari tabel profiles.
- * Menjamin validasi server-side menggunakan auth.getUser() dengan penanganan error koneksi.
+ * Implementasi internal ter-memoize per request (React cache) untuk mengambil user dan profil aktif.
+ * Menghindari query ganda antara AuthenticatedLayout, halaman rute, dan getRekapData dalam satu SSR request.
  */
-export async function getCurrentUserWithProfile() {
+const getCachedCurrentUserWithProfile = cache(async () => {
   try {
     const supabase = await createClient();
 
@@ -100,6 +101,14 @@ export async function getCurrentUserWithProfile() {
     logAppError("actions/auth/getCurrentUserWithProfile", err, "Periksa status sesi Supabase.");
     return { user: null, profile: null };
   }
+});
+
+/**
+ * Mengambil data user yang sedang login beserta profilnya dari tabel profiles.
+ * Menjamin validasi server-side menggunakan auth.getUser() dengan deduplikasi React cache() per request.
+ */
+export async function getCurrentUserWithProfile() {
+  return getCachedCurrentUserWithProfile();
 }
 
 /**

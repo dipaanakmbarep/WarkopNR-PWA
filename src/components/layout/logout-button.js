@@ -31,6 +31,12 @@ export default function LogoutButton({ compact = false, onBeforeLogout }) {
     try {
       await logoutAction();
     } finally {
+      // Hapus penanda splash agar sesi baru setelah logout bersih memutar ulang alur Splash -> Login
+      try {
+        window.sessionStorage.removeItem("warkopnr_login_splash_shown");
+      } catch {
+        // Abaikan jika sessionStorage diblokir browser
+      }
       // Lakukan full page reload ke /login untuk menghapus total React/Next Client Router Cache & Activity state
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/login");

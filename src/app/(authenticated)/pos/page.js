@@ -22,14 +22,15 @@ export const metadata = {
 async function POSContent() {
   await connection();
 
-  const { user, profile } = await getCurrentUserWithProfile();
+  // Jalankan pengecekan sesi & pengambilan katalog menu aktif secara paralel untuk memangkas latency awal
+  const [{ user, profile }, { data: menus, error: menuError }] = await Promise.all([
+    getCurrentUserWithProfile(),
+    getActiveMenus(),
+  ]);
 
   if (!user || !profile) {
     redirect("/login");
   }
-
-  // Ambil katalog menu aktif dari Supabase
-  const { data: menus, error: menuError } = await getActiveMenus();
 
   return (
     <div className="space-y-6 animate-in text-[#2C1D11]">

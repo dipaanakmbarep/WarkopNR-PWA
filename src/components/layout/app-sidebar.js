@@ -55,6 +55,7 @@ export default function AppSidebar({ profile, email }) {
               {/* 1. Dashboard */}
               <Link
                 href="/"
+                prefetch={true}
                 className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
                   isDashboardActive
                     ? "bg-[#DEB887]/35 text-[#2C1D11] font-bold border border-[#DEB887] shadow-xs"
@@ -70,6 +71,7 @@ export default function AppSidebar({ profile, email }) {
               {/* 2. Kelola Menu */}
               <Link
                 href="/menu"
+                prefetch={true}
                 className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
                   isMenuActive
                     ? "bg-[#DEB887]/35 text-[#2C1D11] font-bold border border-[#DEB887] shadow-xs"
@@ -85,6 +87,7 @@ export default function AppSidebar({ profile, email }) {
               {/* 3. Rekap */}
               <Link
                 href="/rekap"
+                prefetch={true}
                 className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
                   isRekapActive
                     ? "bg-[#DEB887]/35 text-[#2C1D11] font-bold border border-[#DEB887] shadow-xs"
@@ -100,6 +103,7 @@ export default function AppSidebar({ profile, email }) {
               {/* 4. Semua Transaksi */}
               <Link
                 href="/transaksi"
+                prefetch={true}
                 className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
                   isTransaksiActive
                     ? "bg-[#DEB887]/35 text-[#2C1D11] font-bold border border-[#DEB887] shadow-xs"
@@ -118,6 +122,7 @@ export default function AppSidebar({ profile, email }) {
               {/* 1. Halaman POS */}
               <Link
                 href="/pos"
+                prefetch={true}
                 className={`flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
                   isPosActive
                     ? "bg-[#DEB887]/35 text-[#2C1D11] font-bold border border-[#DEB887] shadow-xs"
@@ -138,6 +143,7 @@ export default function AppSidebar({ profile, email }) {
               {/* 2. Rekap */}
               <Link
                 href="/rekap"
+                prefetch={true}
                 className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
                   isRekapActive
                     ? "bg-[#DEB887]/35 text-[#2C1D11] font-bold border border-[#DEB887] shadow-xs"

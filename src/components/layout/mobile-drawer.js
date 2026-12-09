@@ -81,6 +81,7 @@ export default function MobileDrawer({
                 {/* 1. Dashboard */}
                 <Link
                   href="/"
+                  prefetch={true}
                   onClick={onClose}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 ${
                     isDashboardActive
@@ -97,6 +98,7 @@ export default function MobileDrawer({
                 {/* 2. Kelola Menu */}
                 <Link
                   href="/menu"
+                  prefetch={true}
                   onClick={onClose}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 ${
                     isMenuActive
@@ -113,6 +115,7 @@ export default function MobileDrawer({
                 {/* 3. Rekap */}
                 <Link
                   href="/rekap"
+                  prefetch={true}
                   onClick={onClose}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 ${
                     isRekapActive
@@ -129,6 +132,7 @@ export default function MobileDrawer({
                 {/* 4. Semua Transaksi */}
                 <Link
                   href="/transaksi"
+                  prefetch={true}
                   onClick={onClose}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 ${
                     isTransaksiActive
@@ -148,6 +152,7 @@ export default function MobileDrawer({
                 {/* 1. Halaman POS */}
                 <Link
                   href="/pos"
+                  prefetch={true}
                   onClick={onClose}
                   className={`flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 ${
                     isPosActive
@@ -169,6 +174,7 @@ export default function MobileDrawer({
                 {/* 2. Rekap */}
                 <Link
                   href="/rekap"
+                  prefetch={true}
                   onClick={onClose}
                   className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all duration-150 ${
                     isRekapActive

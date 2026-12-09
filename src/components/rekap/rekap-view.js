@@ -14,17 +14,27 @@ import { exportRekapToPdf } from "@/lib/export/pdf";
 import { useToast } from "@/components/ui/toast";
 import StatusFeedbackModal from "@/components/ui/status-feedback-modal";
 
+// Formatter tanggal & jam WIB tunggal di level modul untuk menghindari alokasi Intl berulang
+const WIB_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+const WIB_TIME_FORMATTER = new Intl.DateTimeFormat("id-ID", {
+  timeZone: "Asia/Jakarta",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: false,
+});
+
 /**
  * Mengambil tanggal hari ini dalam zona Asia/Jakarta (WIB) dengan format YYYY-MM-DD.
  * @returns {string} Tanggal WIB hari ini.
  */
 function getJakartaTodayStr() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+  return WIB_DATE_FORMATTER.format(new Date());
 }
 
 /**
@@ -35,12 +45,7 @@ function getJakartaTodayStr() {
 function getJakartaDaysAgoStr(days) {
   const d = new Date();
   d.setDate(d.getDate() - days);
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(d);
+  return WIB_DATE_FORMATTER.format(d);
 }
 
 /**
@@ -77,12 +82,7 @@ const NAMA_BULAN = [
 function formatTimeOnly(dateInput) {
   if (!dateInput) return "-";
   try {
-    return new Intl.DateTimeFormat("id-ID", {
-      timeZone: "Asia/Jakarta",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(new Date(dateInput));
+    return WIB_TIME_FORMATTER.format(new Date(dateInput));
   } catch {
     return "-";
   }

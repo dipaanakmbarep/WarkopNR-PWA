@@ -22,7 +22,11 @@ export const metadata = {
 async function RekapContent() {
   await connection();
 
-  const { user, profile } = await getCurrentUserWithProfile();
+  // Jalankan validasi sesi & pengambilan data rekap awal secara paralel (React cache mencegah query auth ganda)
+  const [{ user, profile }, { data: rekapData, error: rekapError }] = await Promise.all([
+    getCurrentUserWithProfile(),
+    getRekapData(),
+  ]);
 
   if (!user || !profile) {
     redirect("/login");
@@ -34,7 +38,6 @@ async function RekapContent() {
   }
 
   const isOwner = profile.role === "owner";
-  const { data: rekapData, error: rekapError } = await getRekapData();
 
   return (
     <div className="space-y-6">

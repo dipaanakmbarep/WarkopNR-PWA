@@ -57,27 +57,6 @@ body {
   box-shadow: 0 10px 25px -5px rgba(92, 61, 36, 0.08), 0 2px 6px -1px rgba(92, 61, 36, 0.04);
 }
 
-.glass-card {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(222, 184, 135, 0.50);
-  border-radius: var(--card-radius);
-  box-shadow: 0 8px 24px -4px rgba(92, 61, 36, 0.07);
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.glass-card-hover {
-  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.glass-card-hover:hover {
-  transform: translateY(-2px);
-  background: #FFFFFF;
-  border-color: #DEB887;
-  box-shadow: 0 14px 28px -4px rgba(92, 61, 36, 0.12), 0 0 16px 2px rgba(222, 184, 135, 0.25);
-}
-
 .glass-modal {
   background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(24px);
@@ -85,148 +64,6 @@ body {
   border: 1px solid #DEB887;
   border-radius: var(--card-radius);
   box-shadow: 0 25px 50px -12px rgba(44, 29, 17, 0.25), 0 0 0 1px rgba(222, 184, 135, 0.20);
-}
-
-.glass-sidebar {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border-right: 1px solid rgba(222, 184, 135, 0.45);
-  box-shadow: 4px 0 24px rgba(92, 61, 36, 0.06);
-}
-
-.glass-header {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border-bottom: 1px solid rgba(222, 184, 135, 0.45);
-  box-shadow: 0 4px 20px rgba(92, 61, 36, 0.05);
-}
-
-.glass-container {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(222, 184, 135, 0.50);
-  box-shadow: 0 10px 25px -5px rgba(92, 61, 36, 0.08);
-}
-
-/* ========================================================
-   FORM CONTROLS & INPUTS
-   ======================================================== */
-.glass-input {
-  background: #FFFFFF;
-  border: 1px solid rgba(222, 184, 135, 0.70);
-  border-radius: 12px;
-  color: var(--text-primary);
-  font-size: 0.875rem;
-  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.glass-input:focus {
-  background: #FFFFFF;
-  border-color: #8B5E34;
-  box-shadow: 0 0 0 3px rgba(139, 94, 52, 0.20);
-  outline: none;
-}
-
-.glass-input::placeholder {
-  color: #9A7D60;
-}
-
-/* ========================================================
-   BADGES & PILLS
-   ======================================================== */
-.glass-badge {
-  background: rgba(222, 184, 135, 0.25);
-  border: 1px solid #DEB887;
-  color: #3B2616;
-  font-weight: 600;
-}
-
-.glass-badge-amber {
-  background: #FEF3C7;
-  border: 1px solid #FCD34D;
-  color: #92400E;
-  font-weight: 600;
-}
-
-.glass-badge-red {
-  background: #FEE2E2;
-  border: 1px solid #FCA5A5;
-  color: #991B1B;
-  font-weight: 600;
-}
-
-.glass-badge-cyan {
-  background: #E0F2FE;
-  border: 1px solid #7DD3FC;
-  color: #0369A1;
-  font-weight: 600;
-}
-
-/* ========================================================
-   BUTTONS
-   ======================================================== */
-.btn-primary {
-  background-color: var(--primary);
-  color: #FFFFFF;
-  font-weight: 700;
-  border-radius: 12px;
-  padding: 0.625rem 1.25rem;
-  box-shadow: 0 4px 12px -2px rgba(139, 94, 52, 0.30);
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  cursor: pointer;
-}
-
-.btn-primary:hover {
-  background-color: #6F4824;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px -2px rgba(139, 94, 52, 0.35);
-}
-
-.btn-primary:active {
-  transform: scale(0.98);
-}
-
-.btn-secondary {
-  background-color: #FFFFFF;
-  color: #4A321F;
-  border: 1px solid #DEB887;
-  font-weight: 600;
-  border-radius: 12px;
-  padding: 0.625rem 1.25rem;
-  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  cursor: pointer;
-}
-
-.btn-secondary:hover {
-  background-color: rgba(222, 184, 135, 0.20);
-  border-color: #8B5E34;
-  color: #2C1D11;
-}
-
-.btn-mint {
-  background-color: rgba(222, 184, 135, 0.25);
-  color: #3B2616;
-  border: 1px solid #DEB887;
-  font-weight: 700;
-  border-radius: 12px;
-  transition: all 0.18s ease-in-out;
-  cursor: pointer;
-}
-
-.btn-mint:hover {
-  background-color: rgba(222, 184, 135, 0.40);
-  border-color: #8B5E34;
 }
 
 /* ========================================================
@@ -359,65 +196,12 @@ body {
   }
 }
 
-@keyframes pageFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes cardFadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes scaleIn {
-  from {
-    opacity: 0;
-    transform: scale(0.97);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @keyframes slideInFromLeft {
   from {
     transform: translateX(-100%);
   }
   to {
     transform: translateX(0);
-  }
-}
-
-@keyframes slideInFromBottom {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@keyframes dropdownEnter {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -557,23 +341,6 @@ body {
   will-change: transform, opacity;
 }
 
-/* Staggered load delays for cards & grid elements */
-.stagger-1 {
-  animation-delay: 40ms;
-}
-
-.stagger-2 {
-  animation-delay: 80ms;
-}
-
-.stagger-3 {
-  animation-delay: 120ms;
-}
-
-.stagger-4 {
-  animation-delay: 160ms;
-}
-
 .animate-in {
   animation: fadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -585,16 +352,6 @@ body {
 
 .animate-modal-card {
   animation: modalScaleIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-  will-change: transform, opacity;
-}
-
-.animate-page-enter {
-  animation: pageFadeUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, opacity;
-}
-
-.animate-card-enter {
-  animation: cardFadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
   will-change: transform, opacity;
 }
 
@@ -619,16 +376,8 @@ body {
   transform: scale(0.98);
 }
 
-.modal-enter {
-  animation: scaleIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
 .drawer-enter {
   animation: slideInFromLeft 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-.dropdown-enter {
-  animation: dropdownEnter 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 /* ========================================================
@@ -902,16 +651,15 @@ body {
   }
 }
 
+/* Animasi judul splash screen murni GPU (tanpa mengubah letter-spacing agar bebas layout reflow) */
 @keyframes splashTitleReveal {
   from {
     opacity: 0;
-    letter-spacing: 0.22em;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 10px, 0) scale(0.96);
   }
   to {
     opacity: 1;
-    letter-spacing: 0.06em;
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(1);
   }
 }
 
@@ -991,11 +739,11 @@ body {
 
 .splash-progress-bar {
   transform-origin: left center;
-  animation: splashProgressFill 1550ms cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+  animation: splashProgressFill 2650ms cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
 }
 
 .splash-exit-out {
-  animation: splashExitOut 400ms var(--ease-luxury) forwards;
+  animation: splashExitOut 450ms var(--ease-luxury) forwards;
   will-change: transform, opacity;
 }
 

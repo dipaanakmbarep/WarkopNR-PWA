@@ -146,12 +146,18 @@ export default function POSLayout({ initialMenus, user, profile }) {
     };
     document.addEventListener("visibilitychange", handleVisibilityChange);
 
-    // 3. Heartbeat berkala (setiap 5 detik saat online) untuk menjamin pembaruan antarperangkat
+    // 3. Heartbeat berkala (15 detik hanya saat tab aktif & online) sebagai fallback selain Supabase Realtime
     const intervalId = setInterval(() => {
-      if (isMounted && typeof navigator !== "undefined" && navigator.onLine) {
+      if (
+        isMounted &&
+        typeof document !== "undefined" &&
+        document.visibilityState === "visible" &&
+        typeof navigator !== "undefined" &&
+        navigator.onLine
+      ) {
         refreshMenusFromServer();
       }
-    }, 5000);
+    }, 15000);
 
     return () => {
       isMounted = false;
@@ -165,15 +171,17 @@ export default function POSLayout({ initialMenus, user, profile }) {
   const effectiveCart = useMemo(() => {
     if (cart.length === 0) return cart;
 
-    // Lacak sisa stok per menu id
+    // Peta O(1) lookup menu berdasarkan ID serta sisa stok per menu id
+    const menuById = new Map();
     const stockRemaining = {};
     for (const m of menus) {
+      menuById.set(m.id, m);
       stockRemaining[m.id] = m.stock;
     }
 
     const result = [];
     for (const item of cart) {
-      const latestMenu = menus.find((m) => m.id === item.menu.id);
+      const latestMenu = menuById.get(item.menu.id);
       if (!latestMenu || latestMenu.stock <= 0) continue;
 
       const available = stockRemaining[item.menu.id] ?? 0;
@@ -224,6 +232,8 @@ export default function POSLayout({ initialMenus, user, profile }) {
 
   // Filter menu berdasarkan kategori, query pencarian, dan ketersediaan stok
   const filteredMenus = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+
     return menus.filter((menu) => {
       // 1. Filter kategori
       if (categoryFilter !== "all") {
@@ -236,10 +246,9 @@ export default function POSLayout({ initialMenus, user, profile }) {
       if (stockFilter === "out_of_stock" && menu.stock > 0) return false;
 
       // 3. Filter pencarian teks nama dan deskripsi
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase().trim();
-      const matchName = menu.name.toLowerCase().includes(q);
-      const matchDesc = menu.description ? menu.description.toLowerCase().includes(q) : false;
+      if (!normalizedQuery) return true;
+      const matchName = menu.name.toLowerCase().includes(normalizedQuery);
+      const matchDesc = menu.description ? menu.description.toLowerCase().includes(normalizedQuery) : false;
       return matchName || matchDesc;
     });
   }, [menus, categoryFilter, stockFilter, searchQuery]);

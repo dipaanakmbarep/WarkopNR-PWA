@@ -31,6 +31,12 @@ export default function MobileBottomNav({ profile }) {
     try {
       await logoutAction();
     } finally {
+      // Hapus penanda splash agar sesi baru setelah logout bersih memutar ulang alur Splash -> Login
+      try {
+        window.sessionStorage.removeItem("warkopnr_login_splash_shown");
+      } catch {
+        // Abaikan jika sessionStorage diblokir browser
+      }
       // Reset penuh Client Router Cache & state halaman login setelah logout
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/login");
@@ -54,6 +60,7 @@ export default function MobileBottomNav({ profile }) {
             {/* 1. Dashboard */}
             <Link
               href="/"
+              prefetch={true}
               className={`flex flex-col items-center justify-center min-w-[48px] min-h-[44px] py-1 transition-transform active:scale-95 ${
                 isDashboardActive ? "text-[#8B5E34] font-bold" : "text-[#9A7D60] hover:text-[#2C1D11]"
               }`}
@@ -69,6 +76,7 @@ export default function MobileBottomNav({ profile }) {
             {/* 2. Kelola Menu */}
             <Link
               href="/menu"
+              prefetch={true}
               className={`flex flex-col items-center justify-center min-w-[48px] min-h-[44px] py-1 transition-transform active:scale-95 ${
                 isMenuActive ? "text-[#8B5E34] font-bold" : "text-[#9A7D60] hover:text-[#2C1D11]"
               }`}
@@ -84,6 +92,7 @@ export default function MobileBottomNav({ profile }) {
             {/* 3. Rekap */}
             <Link
               href="/rekap"
+              prefetch={true}
               className={`flex flex-col items-center justify-center min-w-[48px] min-h-[44px] py-1 transition-transform active:scale-95 ${
                 isRekapActive ? "text-[#8B5E34] font-bold" : "text-[#9A7D60] hover:text-[#2C1D11]"
               }`}
@@ -99,6 +108,7 @@ export default function MobileBottomNav({ profile }) {
             {/* 4. Semua Transaksi */}
             <Link
               href="/transaksi"
+              prefetch={true}
               className={`flex flex-col items-center justify-center min-w-[48px] min-h-[44px] py-1 transition-transform active:scale-95 ${
                 isTransaksiActive ? "text-[#8B5E34] font-bold" : "text-[#9A7D60] hover:text-[#2C1D11]"
               }`}
@@ -116,6 +126,7 @@ export default function MobileBottomNav({ profile }) {
           <>
             <Link
               href="/pos"
+              prefetch={true}
               className={`flex flex-col items-center justify-center min-w-[48px] min-h-[44px] py-1 transition-transform active:scale-95 ${
                 isPosActive ? "text-[#8B5E34] font-bold" : "text-[#9A7D60] hover:text-[#2C1D11]"
               }`}
@@ -130,6 +141,7 @@ export default function MobileBottomNav({ profile }) {
 
             <Link
               href="/rekap"
+              prefetch={true}
               className={`flex flex-col items-center justify-center min-w-[48px] min-h-[44px] py-1 transition-transform active:scale-95 ${
                 isRekapActive ? "text-[#8B5E34] font-bold" : "text-[#9A7D60] hover:text-[#2C1D11]"
               }`}

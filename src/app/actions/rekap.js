@@ -7,18 +7,22 @@
 
 import { createClient } from "@/lib/supabase/server";
 import { logAppError, logRuntimeWarn } from "@/lib/utils/logger";
+import { getCurrentUserWithProfile } from "./auth";
+
+// Formatter tanggal WIB tunggal di level modul untuk menghindari alokasi Intl berulang di loop transaksi
+const JAKARTA_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
 /**
  * Mengambil string tanggal hari ini dalam zona waktu Asia/Jakarta (WIB) berformat YYYY-MM-DD.
  * @returns {string} Tanggal lokal WIB hari ini.
  */
 function getJakartaTodayStr() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+  return JAKARTA_DATE_FORMATTER.format(new Date());
 }
 
 /**
@@ -83,19 +87,9 @@ export async function getRekapData(param) {
   const supabase = await createClient();
 
   try {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    let userRole = null;
-    if (user) {
-      const { data: prof } = await supabase
-        .from("profiles")
-        .select("role")
-        .eq("id", user.id)
-        .single();
-      userRole = prof?.role;
-    }
+    // Gunakan cache profil per request agar tidak memicu query auth/profiles ganda
+    const { user, profile } = await getCurrentUserWithProfile();
+    const userRole = profile?.role ?? null;
 
     let periodType = "daily";
     let targetDate = "";
@@ -268,14 +262,9 @@ export async function getRekapData(param) {
         }
       }
 
-      // Agregasi harian berdasarkan tanggal Jakarta
+      // Agregasi harian berdasarkan tanggal Jakarta menggunakan formatter tunggal
       const trxTime = new Date(trx.transaction_time);
-      const trxDateJakarta = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Asia/Jakarta",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-      }).format(trxTime);
+      const trxDateJakarta = JAKARTA_DATE_FORMATTER.format(trxTime);
 
       if (!dailyMap.has(trxDateJakarta)) {
         dailyMap.set(trxDateJakarta, {

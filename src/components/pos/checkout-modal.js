@@ -625,6 +625,8 @@ export default function CheckoutModal({
                   <img
                     src={qrisPreview}
                     alt="Preview bukti QRIS"
+                    loading="lazy"
+                    decoding="async"
                     className="w-12 h-12 object-cover rounded-lg border border-[#DEB887]/50"
                   />
                   <div className="text-[11px] text-[#2C1D11] truncate flex-1">

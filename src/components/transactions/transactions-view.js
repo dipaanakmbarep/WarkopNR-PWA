@@ -5,22 +5,25 @@
  * Hubungan modul: Dirender oleh src/app/(authenticated)/transaksi/page.js dan memanggil getQrisProofUrlAction (src/app/actions/transaction.js).
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { formatRupiah, formatJakartaDateTime, formatJakartaDate } from "@/lib/format";
 import { getQrisProofUrlAction } from "@/app/actions/transaction";
 import Modal from "@/components/ui/modal";
+
+// Formatter tanggal WIB tunggal agar tidak membuat instance Intl baru pada setiap baris transaksi
+const WIB_DATE_FORMATTER = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
 
 /**
  * Mengambil tanggal hari ini di zona Asia/Jakarta (WIB) berformat YYYY-MM-DD.
  * @returns {string} Tanggal WIB hari ini.
  */
 function getJakartaTodayStr() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(new Date());
+  return WIB_DATE_FORMATTER.format(new Date());
 }
 
 /**
@@ -31,12 +34,7 @@ function getJakartaTodayStr() {
 function getJakartaDaysAgoStr(days) {
   const d = new Date();
   d.setDate(d.getDate() - days);
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Jakarta",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(d);
+  return WIB_DATE_FORMATTER.format(d);
 }
 
 /**
@@ -87,7 +85,7 @@ export default function TransactionsView({ initialTransactions }) {
     return "custom";
   }, [startDate, endDate, todayStr, daysAgo7Str, monthStartStr]);
 
-  const handlePreset = (preset) => {
+  const handlePreset = useCallback((preset) => {
     if (preset === "all") {
       setStartDate("");
       setEndDate("");
@@ -101,24 +99,21 @@ export default function TransactionsView({ initialTransactions }) {
       setStartDate(monthStartStr);
       setEndDate(todayStr);
     }
-  };
+  }, [todayStr, daysAgo7Str, monthStartStr]);
 
   const filtered = useMemo(() => {
+    const normalizedQuery = searchQuery.toLowerCase().trim();
+
     return transactions.filter((trx) => {
       // 1. Filter metode pembayaran
       if (paymentFilter !== "all" && trx.payment_method !== paymentFilter) {
         return false;
       }
 
-      // 2. Filter rentang tanggal (WIB YYYY-MM-DD)
+      // 2. Filter rentang tanggal (WIB YYYY-MM-DD) menggunakan formatter tunggal
       if (effectiveStart || effectiveEnd) {
         try {
-          const trxDateWib = new Intl.DateTimeFormat("en-CA", {
-            timeZone: "Asia/Jakarta",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit",
-          }).format(new Date(trx.transaction_time));
+          const trxDateWib = WIB_DATE_FORMATTER.format(new Date(trx.transaction_time));
 
           if (effectiveStart && trxDateWib < effectiveStart) {
             return false;
@@ -132,10 +127,9 @@ export default function TransactionsView({ initialTransactions }) {
       }
 
       // 3. Search query (kode transaksi atau nama kasir)
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase().trim();
-        const codeMatch = trx.transaction_code?.toLowerCase().includes(q);
-        const cashierMatch = trx.profiles?.display_name?.toLowerCase().includes(q);
+      if (normalizedQuery) {
+        const codeMatch = trx.transaction_code?.toLowerCase().includes(normalizedQuery);
+        const cashierMatch = trx.profiles?.display_name?.toLowerCase().includes(normalizedQuery);
         return codeMatch || cashierMatch;
       }
 
@@ -148,26 +142,7 @@ export default function TransactionsView({ initialTransactions }) {
     return filtered.reduce((acc, curr) => acc + (Number(curr.total_amount) || 0), 0);
   }, [filtered]);
 
-  const handleOpenDetail = (trx) => {
-    setSelectedTransaction(trx);
-    setQrisZoomScale(1);
-    if (trx.payment_method === "qris" && trx.qris_image_path) {
-      fetchQrisUrl(trx.qris_image_path);
-    } else {
-      setQrisUrl("");
-      setQrisError("");
-    }
-  };
-
-  const handleCloseDetail = () => {
-    setSelectedTransaction(null);
-    setQrisModalOpen(false);
-    setQrisUrl("");
-    setQrisError("");
-    setQrisZoomScale(1);
-  };
-
-  const fetchQrisUrl = async (imagePath) => {
+  const fetchQrisUrl = useCallback(async (imagePath) => {
     setQrisLoading(true);
     setQrisError("");
     const result = await getQrisProofUrlAction(imagePath);
@@ -178,12 +153,31 @@ export default function TransactionsView({ initialTransactions }) {
     } else {
       setQrisError(result.error || "Gagal memuat URL bukti QRIS.");
     }
-  };
+  }, []);
 
-  const handleOpenLightbox = () => {
+  const handleOpenDetail = useCallback((trx) => {
+    setSelectedTransaction(trx);
+    setQrisZoomScale(1);
+    if (trx.payment_method === "qris" && trx.qris_image_path) {
+      fetchQrisUrl(trx.qris_image_path);
+    } else {
+      setQrisUrl("");
+      setQrisError("");
+    }
+  }, [fetchQrisUrl]);
+
+  const handleCloseDetail = useCallback(() => {
+    setSelectedTransaction(null);
+    setQrisModalOpen(false);
+    setQrisUrl("");
+    setQrisError("");
+    setQrisZoomScale(1);
+  }, []);
+
+  const handleOpenLightbox = useCallback(() => {
     setQrisZoomScale(1);
     setQrisModalOpen(true);
-  };
+  }, []);
 
   return (
     <div className="space-y-6 text-[#2C1D11]">
@@ -229,7 +223,7 @@ export default function TransactionsView({ initialTransactions }) {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari kode transaksi (mis. TRX-...) atau operator..."
-              className="w-full px-4 py-2 pl-9 rounded-xl bg-white border border-[#DEB887]/70 text-[#2C1D11] placeholder-[#9A7D60] text-xs sm:text-sm focus:outline-none focus:border-[#8B5E34] focus:ring-2 focus:ring-[#8B5E34]/25 transition-colors shadow-2xs"
+              className="w-full px-4 py-2 pl-9 rounded-xl bg-white border border-[#DEB887]/70 text-[#2C1D11] placeholder-[#9A7D60] text-xs sm:text-sm input-focus-glow shadow-2xs"
             />
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -659,6 +653,8 @@ export default function TransactionsView({ initialTransactions }) {
                       <img
                         src={qrisUrl}
                         alt="Bukti Transfer QRIS"
+                        loading="lazy"
+                        decoding="async"
                         className="max-h-48 object-contain rounded-lg transition-transform duration-200 group-hover:scale-102"
                       />
                       <div className="absolute inset-0 bg-[#2C1D11]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs font-bold gap-1.5 backdrop-blur-2xs">
@@ -764,6 +760,8 @@ export default function TransactionsView({ initialTransactions }) {
                 <img
                   src={qrisUrl}
                   alt="Bukti QRIS Ukuran Penuh"
+                  loading="lazy"
+                  decoding="async"
                   style={{ transform: `scale(${qrisZoomScale})`, transformOrigin: "center center" }}
                   className="max-h-[65vh] object-contain rounded-xl shadow-lg transition-transform duration-150"
                 />

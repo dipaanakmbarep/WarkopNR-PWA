@@ -5,7 +5,7 @@
  * Hubungan modul: Dirender oleh src/app/(authenticated)/menu/page.js; memakai MenuFormModal, VariantManagerModal, StatusFeedbackModal, Toast, dan actions/menu.js.
  */
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import { formatRupiah } from "@/lib/format";
 import { POS_CATEGORIES, getMenuCategory } from "@/lib/constants/categories";
 import { toggleMenuStatusAction, updateMenuStockAction } from "@/app/actions/menu";
@@ -38,7 +38,27 @@ export default function MenuManager({ initialMenus = [] }) {
   const [confirmDeactivateMenu, setConfirmDeactivateMenu] = useState(null);
   const [isTogglingStatus, setIsTogglingStatus] = useState(false);
   const [statusModal, setStatusModal] = useState(null);
+  const feedbackTimerRef = useRef(null);
   const { showToast } = useToast();
+
+  // Bersihkan timer banner feedback saat komponen unmount untuk mencegah memory leak
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) {
+        clearTimeout(feedbackTimerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleFeedbackClear = useCallback(() => {
+    if (feedbackTimerRef.current) {
+      clearTimeout(feedbackTimerRef.current);
+    }
+    feedbackTimerRef.current = setTimeout(() => {
+      setFeedbackMessage(null);
+      feedbackTimerRef.current = null;
+    }, 4000);
+  }, []);
 
   // Summary counts
   const summary = useMemo(() => {
@@ -57,8 +77,10 @@ export default function MenuManager({ initialMenus = [] }) {
     return { total, active, inactive, outOfStock };
   }, [menus]);
 
-  // Filtered menus
+  // Filtered menus dengan normalisasi query di luar loop filter
   const filteredMenus = useMemo(() => {
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+
     return menus.filter((menu) => {
       // 1. Kategori
       if (categoryFilter !== "all") {
@@ -75,34 +97,33 @@ export default function MenuManager({ initialMenus = [] }) {
       if (stockFilter === "out_of_stock" && Number(menu.stock) > 0) return false;
 
       // 4. Pencarian teks
-      if (!searchQuery.trim()) return true;
-      const q = searchQuery.toLowerCase().trim();
-      const matchName = menu.name.toLowerCase().includes(q);
-      const matchDesc = menu.description ? menu.description.toLowerCase().includes(q) : false;
+      if (!normalizedQuery) return true;
+      const matchName = menu.name.toLowerCase().includes(normalizedQuery);
+      const matchDesc = menu.description ? menu.description.toLowerCase().includes(normalizedQuery) : false;
       return matchName || matchDesc;
     });
   }, [menus, categoryFilter, statusFilter, stockFilter, searchQuery]);
 
   // Handler: Buka Modal Tambah Menu Baru
-  const handleAddNewMenu = () => {
+  const handleAddNewMenu = useCallback(() => {
     setActiveFormMenu(null);
     setIsFormOpen(true);
-  };
+  }, []);
 
   // Handler: Buka Modal Edit Menu
-  const handleEditMenu = (menu) => {
+  const handleEditMenu = useCallback((menu) => {
     setActiveFormMenu(menu);
     setIsFormOpen(true);
-  };
+  }, []);
 
   // Handler: Buka Modal Kelola Varian
-  const handleManageVariants = (menu) => {
+  const handleManageVariants = useCallback((menu) => {
     setActiveVariantMenu(menu);
     setIsVariantOpen(true);
-  };
+  }, []);
 
   // Callback saat menu disimpan / diupdate dari modal form
-  const handleMenuSaved = (savedMenu) => {
+  const handleMenuSaved = useCallback((savedMenu) => {
     const isExisting = menus.some((m) => m.id === savedMenu.id);
     setMenus((prev) => {
       const idx = prev.findIndex((m) => m.id === savedMenu.id);
@@ -125,18 +146,18 @@ export default function MenuManager({ initialMenus = [] }) {
       description: msg,
       meta: `${formatRupiah(savedMenu.price)} • Stok: ${savedMenu.stock} porsi`,
     });
-    setTimeout(() => setFeedbackMessage(null), 4000);
-  };
+    scheduleFeedbackClear();
+  }, [menus, showToast, scheduleFeedbackClear]);
 
   // Callback saat varian diperbarui dari VariantManagerModal
-  const handleVariantsUpdated = (menuId, updatedVariants) => {
+  const handleVariantsUpdated = useCallback((menuId, updatedVariants) => {
     setMenus((prev) =>
       prev.map((m) => (m.id === menuId ? { ...m, menu_variants: updatedVariants } : m))
     );
-  };
+  }, []);
 
   // Eksekusi mutasi toggle status aktif/nonaktif menu
-  const executeToggleMenuStatus = async (menu) => {
+  const executeToggleMenuStatus = useCallback(async (menu) => {
     setIsTogglingStatus(true);
     try {
       const res = await toggleMenuStatusAction(menu.id);
@@ -153,25 +174,25 @@ export default function MenuManager({ initialMenus = [] }) {
       setFeedbackMessage(msg);
       showToast(msg, res.is_active ? "success" : "info");
       setConfirmDeactivateMenu(null);
-      setTimeout(() => setFeedbackMessage(null), 4000);
+      scheduleFeedbackClear();
     } catch {
       showToast("Terjadi kesalahan jaringan saat mengubah status menu.", "error");
     } finally {
       setIsTogglingStatus(false);
     }
-  };
+  }, [showToast, scheduleFeedbackClear]);
 
   // Handler: Toggle Status Aktif/Nonaktif Menu (Buka Modal Konfirmasi saat Nonaktifkan)
-  const handleToggleMenuStatus = (menu) => {
+  const handleToggleMenuStatus = useCallback((menu) => {
     if (menu.is_active) {
       setConfirmDeactivateMenu(menu);
       return;
     }
     executeToggleMenuStatus(menu);
-  };
+  }, [executeToggleMenuStatus]);
 
   // Handler: Cepat Tambah / Kurang Stok Menu (Atomic RPC admin_adjust_menu_stock)
-  const handleQuickStock = async (menu, delta) => {
+  const handleQuickStock = useCallback(async (menu, delta) => {
     const currentStock = Number(menu.stock) || 0;
     if (currentStock + delta < 0) return;
 
@@ -190,7 +211,7 @@ export default function MenuManager({ initialMenus = [] }) {
     } finally {
       setIsUpdatingStockId(null);
     }
-  };
+  }, [showToast]);
 
   return (
     <div className="space-y-6 text-[#2C1D11]">
@@ -446,7 +467,7 @@ export default function MenuManager({ initialMenus = [] }) {
                         {imageUrl ? (
                           <div className="w-12 h-12 rounded-xl overflow-hidden border border-[#DEB887]/40 shrink-0 bg-[#FAF6F0]">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={imageUrl} alt={menu.name} className="w-full h-full object-cover menu-img-zoom" />
+                            <img src={imageUrl} alt={menu.name} loading="lazy" decoding="async" className="w-full h-full object-cover menu-img-zoom" />
                           </div>
                         ) : (
                           <div className="w-12 h-12 rounded-xl bg-[#FAF6F0] border border-[#DEB887]/50 flex items-center justify-center text-[#8B5E34] shrink-0">

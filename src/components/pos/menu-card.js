@@ -5,14 +5,15 @@
  * Hubungan modul: Dirender oleh MenuCatalog di halaman /pos dengan dukungan animasi swipe berurutan (--stagger-index).
  */
 
+import { memo } from "react";
 import { formatRupiah } from "@/lib/format";
 
 /**
- * Komponen kartu menu individual pada terminal kasir POS.
+ * Komponen kartu menu individual pada terminal kasir POS (ter-memoize agar tidak re-render massal saat keranjang berubah).
  * @param {{ menu: object, cartQuantity?: number, staggerIndex?: number, onAddToCart: Function }} props Data menu dan handler tambah ke keranjang.
  * @returns {JSX.Element} Kartu menu POS interaktif.
  */
-export default function MenuCard({ menu, cartQuantity = 0, staggerIndex = 0, onAddToCart }) {
+const MenuCard = memo(function MenuCard({ menu, cartQuantity = 0, staggerIndex = 0, onAddToCart }) {
   const activeVariants = (menu.menu_variants || []).filter((v) => v.is_active);
   const hasVariants = activeVariants.length > 0;
 
@@ -137,4 +138,6 @@ export default function MenuCard({ menu, cartQuantity = 0, staggerIndex = 0, onA
       </div>
     </div>
   );
-}
+});
+
+export default MenuCard;

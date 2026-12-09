@@ -7,51 +7,53 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const SPLASH_SESSION_KEY = "warkopnr_login_splash_shown";
-const SPLASH_VISIBLE_MS = 1600;
-const SPLASH_EXIT_MS = 400;
+const SPLASH_STORAGE_KEY = "warkopnr_login_splash_shown";
+const SPLASH_VISIBLE_MS = 2650;
+const SPLASH_EXIT_MS = 450;
+const SPLASH_SKIP_EXIT_MS = 220;
 
 /**
- * Komponen Splash Screen animasi kedai kopi klasik (Pure SVG + CSS Keyframes).
- * Aman terhadap SSR hydration (tidak membaca sessionStorage saat render awal),
- * menghormati prefers-reduced-motion, tampil maksimal 1x per sesi, dan dapat dilewati.
- * @returns {JSX.Element|null} Overlay splash screen animatif atau null setelah selesai/dilewati.
+ * Komponen pembatas (gate) Splash Screen animasi kedai kopi klasik (Pure SVG + CSS Keyframes).
+ * Menjamin alur ketat Splash -> Login: form login tidak di-mount sebelum splash mulai keluar,
+ * aman terhadap SSR hydration, menghormati prefers-reduced-motion, tampil maksimal 1x per sesi, dan dapat dilewati.
+ * @param {{ children: React.ReactNode }} props Konten form login yang baru aktif setelah fase splash selesai.
+ * @returns {JSX.Element} Splash screen animatif serta form login ketika fase keluar/selesai.
  */
-export default function LoginSplashScreen() {
-  // Phase: "idle" (SSR & awal mount) -> "visible" -> "exiting" -> "done" (unmount)
-  const [phase, setPhase] = useState("idle");
+export default function LoginSplashScreen({ children }) {
+  // Phase: "visible" (SSR & awal mount) -> "exiting" (transisi keluar + mount Login) -> "done" (unmount splash)
+  const [phase, setPhase] = useState("visible");
+  const visibleTimerRef = useRef(null);
   const exitTimerRef = useRef(null);
-  const doneTimerRef = useRef(null);
   const rafRef = useRef(null);
 
-  // Bersihkan seluruh timer dan animation frame yang tertunda
+  // Bersihkan seluruh timer dan animation frame yang tertunda saat unmount atau skip
   const clearAllTimers = useCallback(() => {
     if (rafRef.current !== null) {
       cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     }
+    if (visibleTimerRef.current !== null) {
+      clearTimeout(visibleTimerRef.current);
+      visibleTimerRef.current = null;
+    }
     if (exitTimerRef.current !== null) {
       clearTimeout(exitTimerRef.current);
       exitTimerRef.current = null;
     }
-    if (doneTimerRef.current !== null) {
-      clearTimeout(doneTimerRef.current);
-      doneTimerRef.current = null;
-    }
   }, []);
 
-  // Lewati splash lebih cepat dengan transisi keluar halus tanpa meninggalkan overlay di DOM
+  // Lewati splash lebih cepat dengan transisi keluar halus sambil langsung menampilkan form login
   const handleSkip = useCallback(() => {
     clearAllTimers();
     try {
-      sessionStorage.setItem(SPLASH_SESSION_KEY, "1");
+      sessionStorage.setItem(SPLASH_STORAGE_KEY, "1");
     } catch {
       // Abaikan jika sessionStorage dibatasi oleh mode privat browser
     }
     setPhase("exiting");
-    doneTimerRef.current = setTimeout(() => {
+    exitTimerRef.current = setTimeout(() => {
       setPhase("done");
-    }, SPLASH_EXIT_MS);
+    }, SPLASH_SKIP_EXIT_MS);
   }, [clearAllTimers]);
 
   useEffect(() => {
@@ -62,54 +64,61 @@ export default function LoginSplashScreen() {
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (prefersReducedMotion) {
-      return;
+    let alreadyShown = false;
+    try {
+      alreadyShown = sessionStorage.getItem(SPLASH_STORAGE_KEY) === "1";
+    } catch {
+      alreadyShown = false;
     }
 
-    // 2. Tampilkan maksimal 1x per sesi peramban agar tidak mengganggu login berulang
+    // Jika reduced-motion aktif atau splash sudah tampil pada sesi ini, langsung aktifkan form Login via rAF
+    if (prefersReducedMotion || alreadyShown) {
+      rafRef.current = window.requestAnimationFrame(() => {
+        setPhase("done");
+      });
+      return () => {
+        clearAllTimers();
+      };
+    }
+
+    // 2. Tandai sudah tampil di sesi ini dan jalankan koreografi ketat 2650ms -> keluar 450ms -> selesai
     try {
-      if (sessionStorage.getItem(SPLASH_SESSION_KEY) === "1") {
-        return;
-      }
-      sessionStorage.setItem(SPLASH_SESSION_KEY, "1");
+      sessionStorage.setItem(SPLASH_STORAGE_KEY, "1");
     } catch {
       // Tetap lanjutkan jika storage tidak tersedia
     }
 
-    // Jadwalkan perpindahan fase via rAF agar bebas sinkronus setState warning di React 19
-    rafRef.current = requestAnimationFrame(() => {
-      setPhase("visible");
-    });
-
-    exitTimerRef.current = setTimeout(() => {
+    visibleTimerRef.current = setTimeout(() => {
       setPhase("exiting");
+      exitTimerRef.current = setTimeout(() => {
+        setPhase("done");
+      }, SPLASH_EXIT_MS);
     }, SPLASH_VISIBLE_MS);
-
-    doneTimerRef.current = setTimeout(() => {
-      setPhase("done");
-    }, SPLASH_VISIBLE_MS + SPLASH_EXIT_MS);
 
     return () => {
       clearAllTimers();
     };
   }, [clearAllTimers]);
 
-  // Jangan render elemen ke DOM sebelum dicek di client atau sesudah selesai
-  if (phase === "idle" || phase === "done") {
-    return null;
-  }
-
   const isExiting = phase === "exiting";
+  const showSplashOverlay = phase !== "done";
+  const shouldMountChildren = phase !== "visible";
 
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-label="Memuat Warkop Nikmat Rasa"
-      className={`fixed inset-0 z-50 flex flex-col items-center justify-center px-6 overflow-hidden select-none bg-gradient-to-br from-[#FAF6F0] via-[#F4E6D3] to-[#DEB887]/65 text-[#2C1A0E] ${
-        isExiting ? "splash-exit-out pointer-events-none" : ""
-      }`}
-    >
+    <>
+      {/* Form Login baru di-mount saat splash mulai keluar agar tidak bocor atau menerima fokus prematur */}
+      {shouldMountChildren ? children : null}
+
+      {/* Overlay Splash Screen penuh layar dengan latar solid krem hangat hingga selesai */}
+      {showSplashOverlay && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Memuat Warkop Nikmat Rasa"
+          className={`fixed inset-0 z-[100] flex flex-col items-center justify-center px-6 overflow-hidden select-none bg-[#FAF6F0] bg-gradient-to-br from-[#FAF6F0] via-[#F4E6D3] to-[#DEB887]/80 text-[#2C1A0E] ${
+            isExiting ? "splash-exit-out pointer-events-none" : ""
+          }`}
+        >
       {/* Ambient Rotating Rings & Decorative Coffee Beans Background */}
       <div aria-hidden="true" className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden">
         <div className="w-[340px] h-[340px] sm:w-[440px] sm:h-[440px] rounded-full border border-[#DEB887]/55 border-dashed splash-ring-spin" />
@@ -271,6 +280,8 @@ export default function LoginSplashScreen() {
       >
         Lewati
       </button>
-    </div>
+        </div>
+      )}
+    </>
   );
 }
