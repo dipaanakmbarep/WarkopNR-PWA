@@ -4,6 +4,7 @@
  */
 
 import { createBrowserClient } from "@supabase/ssr";
+import { getSupabaseGlobalHeaders } from "./tunnel";
 
 let clientInstance = null;
 
@@ -16,9 +17,13 @@ export function createClient() {
     return clientInstance;
   }
 
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const tunnelHeaders = getSupabaseGlobalHeaders(supabaseUrl);
+
   clientInstance = createBrowserClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+    supabaseUrl,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
+    tunnelHeaders ? { global: { headers: tunnelHeaders } } : undefined
   );
 
   return clientInstance;

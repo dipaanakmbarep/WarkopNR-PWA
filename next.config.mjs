@@ -4,6 +4,15 @@ const nextConfig = {
   poweredByHeader: false,
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    // Izinkan pemuatan gambar produk/QRIS dari domain localtunnel, Supabase Cloud, dan Supabase lokal Docker
+    remotePatterns: [
+      { protocol: "https", hostname: "**.loca.lt" },
+      { protocol: "https", hostname: "**.supabase.co" },
+      { protocol: "http", hostname: "127.0.0.1", port: "54321" },
+      { protocol: "http", hostname: "localhost", port: "54321" },
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

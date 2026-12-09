@@ -5,6 +5,7 @@
 
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { getSupabaseGlobalHeaders } from "./tunnel";
 
 /**
  * Membangun instance Supabase Server Client untuk satu siklus request Next.js menggunakan store cookies().
@@ -12,9 +13,11 @@ import { cookies } from "next/headers";
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const tunnelHeaders = getSupabaseGlobalHeaders(supabaseUrl);
 
   return createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL,
+    supabaseUrl,
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
     {
       cookies: {
@@ -31,6 +34,7 @@ export async function createClient() {
           }
         },
       },
+      ...(tunnelHeaders ? { global: { headers: tunnelHeaders } } : {}),
     }
   );
 }

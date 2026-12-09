@@ -108,8 +108,8 @@ function DashboardSkeleton() {
       <div className="h-36 rounded-2xl bg-white/80 border border-[#DEB887]/30" />
       {/* Recent Transactions Skeleton */}
       <div className="h-56 rounded-2xl bg-white/80 border border-[#DEB887]/30" />
-      {/* System Info Skeleton */}
-      <div className="h-32 rounded-2xl bg-white/80 border border-[#DEB887]/30" />
+      {/* System Info Skeleton (tertutup secara default) */}
+      <div className="h-11 rounded-xl bg-white/80 border border-[#DEB887]/30" />
     </div>
   );
 }

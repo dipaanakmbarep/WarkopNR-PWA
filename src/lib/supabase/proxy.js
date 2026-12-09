@@ -6,6 +6,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse } from "next/server";
 import { logConfigWarn, logRuntimeWarn, logAppError } from "@/lib/utils/logger";
+import { getSupabaseGlobalHeaders } from "./tunnel";
 
 const OWNER_ONLY_ROUTES = ["/", "/menu", "/transaksi"];
 const AUTH_TIMEOUT_MS = 2500;
@@ -125,6 +126,7 @@ export async function updateSession(request) {
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const tunnelHeaders = getSupabaseGlobalHeaders(supabaseUrl);
 
   if (!supabaseUrl || !supabaseAnonKey) {
     logConfigWarn(
@@ -154,6 +156,7 @@ export async function updateSession(request) {
       },
       global: {
         fetch: createFetchWithTimeout(AUTH_TIMEOUT_MS),
+        ...(tunnelHeaders ? { headers: tunnelHeaders } : {}),
       },
     }
   );

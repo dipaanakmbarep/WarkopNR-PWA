@@ -6,6 +6,7 @@
     "dev": "node scripts/dev-hybrid.mjs",
     "dev:local": "next dev",
     "dev:cloud": "node scripts/dev-hybrid.mjs --cloud",
+    "tunnel:db": "node scripts/tunnel-supabase.mjs",
     "docs": "node scripts/dev-hybrid.mjs --docs",
     "build": "next build",
     "start": "next start",
