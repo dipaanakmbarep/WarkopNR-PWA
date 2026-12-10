@@ -1,6 +1,6 @@
 # Dokumentasi Sistem Kasir Digital — Warkop NR POS
 
-> **Versi Dokumen:** 1.0 (Online-Ready Edition)  
+> **Versi Dokumen:** 1.1 (Final ACC — Online-Ready Edition)  
 > **Proyek:** Sistem Point of Sale & Manajemen Operasional Warung Kopi Nikmat Rasa (Warkop NR)  
 > **Lingkup:** Aplikasi Web Kasir Real-Time & Dashboard Manajemen Berbasis Next.js 16 dan Supabase PostgreSQL 17
 
@@ -230,26 +230,27 @@ WarkopNR-Pwa-Complete/
 ├── public/
 │   ├── images/
 │   │   └── LogoNR.jpg              # Logo resmi Warung Kopi Nikmat Rasa
-│   ├── favicon.ico                 # Ikon tab peramban
-│   └── globe.svg                   # Ikon grafis pendukung bawaan
+│   └── manifest.json               # Metadata aplikasi web progresif Warkop NR
 ├── src/
 │   ├── proxy.js                    # Pintu masuk Next.js Proxy autentikasi
 │   ├── app/
+│   │   ├── favicon.ico             # Ikon tab peramban
 │   │   ├── globals.css             # Tema Coklat Klasik, animasi CSS/SVG & layout cetak struk
-│   │   ├── layout.js               # Root HTML layout & font Inter
+│   │   ├── layout.js               # Root HTML layout, Global Splash Screen & font Inter
 │   │   ├── error.js                # Batas pemulihan error global App Router
 │   │   ├── not-found.js            # Halaman fallback 404
 │   │   ├── login/
 │   │   │   └── page.js             # Halaman Login publik
 │   │   ├── (authenticated)/
 │   │   │   ├── layout.js           # Guard sesi & profil aktif untuk rute terlindungi
+│   │   │   ├── loading.js          # Kerangka loading skeleton instan bertema Coklat Klasik
 │   │   │   ├── page.js             # Dashboard Owner (/)
 │   │   │   ├── menu/page.js        # Halaman Kelola Menu Owner (/menu)
 │   │   │   ├── pos/page.js         # Halaman Terminal Kasir POS (/pos)
 │   │   │   ├── rekap/page.js       # Halaman Rekap Penjualan (/rekap)
 │   │   │   └── transaksi/page.js   # Halaman Audit Semua Transaksi Owner (/transaksi)
 │   │   └── actions/
-│   │       ├── auth.js             # Server Actions: profil aktif, login RBAC, logout
+│   │       ├── auth.js             # Server Actions: cache() profil aktif, login RBAC, logout
 │   │       ├── checkout.js         # Server Action: checkout atomik via RPC
 │   │       ├── menu.js             # Server Actions: tambah/ubah menu, stok +/-, varian
 │   │       ├── rekap.js            # Server Action: agregasi rekap rentang tanggal WIB
@@ -260,13 +261,13 @@ WarkopNR-Pwa-Complete/
 │   ├── components/
 │   │   ├── auth/
 │   │   │   └── login-form.js       # Form login interaktif + modal feedback status
-│   │   ├── dashboard/              # Komponen visualisasi metrik Dashboard Owner
+│   │   ├── dashboard/              # Komponen visualisasi metrik Dashboard Owner (termasuk panel info collapsible)
 │   │   ├── layout/                 # Shell, Sidebar, Header (jam WIB), Drawer, Panduan (?)
 │   │   ├── menu/                   # Komponen Kelola Menu, form 7 field, & kelola varian
 │   │   ├── pos/                    # Katalog, cari, keranjang, modal varian, bayar, & struk
 │   │   ├── rekap/                  # Tampilan filter periode, grafik, top menu & ekspor
 │   │   ├── transactions/           # Tabel transaksi, rincian tunai, & penampil bukti QRIS
-│   │   └── ui/                     # Komponen pakai-ulang: Modal Portal, Logo, Status Modal, Toast
+│   │   └── ui/                     # Komponen pakai-ulang: AppSplashScreen, Modal Portal, Logo, Status Modal, Toast
 │   └── lib/
 │       ├── format.js               # Formatter Rupiah & waktu WIB deterministik (SSR-safe)
 │       ├── constants/categories.js # Definisi 6 kategori resmi menu & mapper
@@ -294,12 +295,12 @@ WarkopNR-Pwa-Complete/
 
 | Folder / File | Kegunaan (Untuk Apa) | Alasan Dibuat (Mengapa Dipisah / Dibuat) |
 | :--- | :--- | :--- |
-| `src/proxy.js` & `src/lib/supabase/proxy.js` | Menyegarkan token sesi tiap request, membersihkan cookie `sb-*` yang usang, menjaga rute Owner, dan timeout cepat 2500ms. | Memisahkan logika pengamanan sesi di level Edge agar seluruh halaman terlindungi dari akses tanpa login maupun error token kedaluwarsa. |
-| `src/app/(authenticated)/layout.js` | Memverifikasi ulang user, profil, dan status `is_active` dari server sebelum merender `DashboardShell`. | Menerapkan validasi berlapis di Server Component sehingga pemisahan Owner vs Kasir tidak bergantung pada keamanan client semata. |
-| `src/app/actions/` (`auth.js`, `checkout.js`, `menu.js`, `rekap.js`, `transaction.js`) | Kumpulan Server Actions mutasi & query terotorisasi menuju Supabase Auth, Storage, dan 4 RPC PostgreSQL. | Memastikan seluruh operasi sensitif (login, potong stok, ubah harga, hitung rekap, pembuatan Signed URL) berjalan di server yang aman. |
+| `src/proxy.js` & `src/lib/supabase/proxy.js` | Menyegarkan token sesi tiap request, fast-path rute tanpa cookie `sb-*`, membersihkan cookie usang, menjaga rute Owner, dan timeout cepat 2500ms. | Memisahkan logika pengamanan sesi di level Edge agar seluruh halaman terlindungi dari akses tanpa login maupun error token kedaluwarsa. |
+| `src/app/(authenticated)/layout.js` & `loading.js` | Memverifikasi ulang user, profil, dan status `is_active` dari server (dideduplikasi via React `cache()`) serta menyajikan kerangka pemuatan instan. | Menerapkan validasi berlapis di Server Component sekaligus memberikan umpan balik visual cepat saat perpindahan halaman pertama kali. |
+| `src/app/actions/` (`auth.js`, `checkout.js`, `menu.js`, `rekap.js`, `transaction.js`) | Kumpulan Server Actions mutasi & query terotorisasi menuju Supabase Auth, Storage, dan 4 RPC PostgreSQL dengan eksekusi paralel (`Promise.all`) pada `/pos` & `/rekap`. | Memastikan seluruh operasi sensitif (login, potong stok, ubah harga, hitung rekap, pembuatan Signed URL) berjalan di server yang aman dan cepat. |
 | `src/services/` (`dashboard.js`, `menu.js`) | Lapisan pengambilan data khusus Server Components (dashboard & daftar menu). | Memisahkan kueri baca (*read query*) berat — seperti pagination batching 1.000 baris di `dashboard.js` — dari komponen antarmuka UI. |
-| `src/components/layout/` | Kerangka navigasi responsif: Sidebar tetap desktop, Drawer & Bottom Nav mobile, Header + Jam WIB + Panduan `?`. | Menjaga navigasi tetap persisten sementara konten antarhalaman berpindah mulus tanpa muat ulang penuh. |
-| `src/components/ui/` | Komponen antarmuka pakai-ulang: `Modal` (React Portal), `StatusFeedbackModal` (animasi SVG sukses/gagal), `AppLogo`, dan `Toast`. | Menghindari duplikasi kode dialog dan mencegah bug posisi *overflow/backdrop-filter* dengan merender semua modal langsung ke `document.body`. |
+| `src/components/layout/` | Kerangka navigasi responsif: Sidebar tetap desktop (`prefetch={true}`), Drawer & Bottom Nav mobile, Header + Jam WIB + Panduan `?`, serta reset bersih saat logout. | Menjaga navigasi tetap persisten sementara konten antarhalaman berpindah mulus tanpa muat ulang penuh. |
+| `src/components/ui/` | Komponen antarmuka pakai-ulang: `AppSplashScreen` (gerbang pembuka global 1x per tab), `Modal` (React Portal), `StatusFeedbackModal` (animasi SVG sukses/gagal), `AppLogo`, dan `Toast`. | Menyediakan pembuka aplikasi yang elegan, menghindari duplikasi kode dialog, dan mencegah bug posisi *overflow/backdrop-filter* dengan merender modal langsung ke `document.body`. |
 | `src/components/pos/` | Modul terminal kasir lengkap dari pencarian/kategori (`menu-search.js`), katalog (`menu-catalog.js`), pilih varian (`variant-modal.js`), keranjang (`cart-panel.js`), pembayaran (`checkout-modal.js`), hingga struk cetak (`receipt-modal.js`). | Memecah alur POS yang kompleks menjadi komponen kecil fokus sehingga mudah diuji serta mendukung pembaruan stok secara *real-time*. |
 | `src/components/menu/` | Antarmuka manajemen menu Owner: daftar & filter (`menu-manager.js`), formulir 7 field + unggah foto (`menu-form-modal.js`), serta CRUD varian (`variant-manager-modal.js`). | Memberi kontrol terpisah khusus Owner tanpa mencemari komponen terminal POS Kasir. |
 | `src/components/rekap/` & `src/lib/export/` | Analitik rekapitulasi penjualan (`rekap-view.js`) plus ekspor PDF (`pdf.js`) dan Excel (`excel.js`). | Memisahkan logika konstruksi PDF/XLSX agar hanya dimuat saat dibutuhkan dan mudah dipelihara terpisah dari tampilan grafik. |
@@ -373,7 +374,8 @@ flowchart TD
    - Menampilkan rincian lengkap setiap item, catatan pesanan, nominal **Uang Diterima & Kembalian** untuk transaksi Tunai, serta tombol lihat **Foto Bukti QRIS** melalui *lightbox* dengan fitur perbesaran (*zoom* `1x`, `1.5x`, `2x`) menggunakan Signed URL sementara.
 
 7. **Fitur Pendukung Antarmuka Global**
-   - **Tema Coklat Klasik (`#DEB887` & `#FFFFFF`):** Kontras teks gelap `#2C1D11` di atas permukaan putih dan krem hangat `#FAF6F0`, aksen garis atas kartu, hover elevation halus, dan perataan angka finansial `tabular-nums`.
+   - **Global Entry Splash Screen (`app-splash-screen.js`):** Gerbang pembuka animasi Pure SVG + CSS cangkir kopi klasik yang langsung tampil di awal pembukaan tab baru (baik belum maupun sudah login), dilengkapi tombol *"Lewati"* dan otomatis tidak mengulang saat navigasi antarhalaman dalam tab yang sama.
+   - **Tema Coklat Klasik (`#DEB887` & `#FFFFFF`):** Kontras teks gelap `#2C1D11` di atas permukaan putih dan krem hangat `#FAF6F0`, aksen garis atas kartu, hover elevation halus, perataan angka finansial `tabular-nums`, dan panel info teknis Dashboard yang tertutup rapi secara default.
    - **Jam & Tanggal Live WIB di Header:** Memastikan operator selalu memiliki acuan waktu operasional Indonesia Barat yang presisi, ditemani badge pill peran (`OWNER` / `KASIR`).
    - **Popup Panduan `?` (`help-guide-modal.js`):** Panduan operasional terintegrasi langsung di header aplikasi yang isinya menyesuaikan peran pengguna.
    - **Sistem Animasi Status & Transisi Halus:** Animasi perpindahan halaman, swipe kartu berurutan dari kiri ke kanan, pertumbuhan batang/garis grafik, serta animasi pure SVG + CSS pada modal status sukses/gagal (menghormati pengaturan *prefers-reduced-motion*).

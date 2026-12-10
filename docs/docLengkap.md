@@ -1,8 +1,8 @@
 # Dokumentasi Teknis Lengkap (Master Uncensored) — Warkop NR POS PWA
 
-> **Versi Dokumen:** 1.0 (Master Technical Edition — 100% Sesuai Codebase Aktual)  
+> **Versi Dokumen:** 1.1 (Final ACC Master Technical Edition — 100% Sesuai Codebase Aktual)  
 > **Proyek:** Warkop NR POS PWA (`warkopnr-pos` v0.1.0)  
-> **Lingkup:** Dokumentasi Arsitektur Penuh — Online Real-Time + Hidden Offline-Sync Engine + Hybrid Launcher + Motion System + Pengujian Otomatis
+> **Lingkup:** Dokumentasi Arsitektur Penuh — Online Real-Time + Global Entry Splash + Localtunnel Support + Hidden Offline-Sync Engine + Hybrid Launcher + Motion & Performance System + Pengujian Otomatis
 
 ---
 
@@ -168,10 +168,10 @@ erDiagram
 
 ### 3.5 Kontrak Server Actions & Services
 - **Server Actions (`src/app/actions/`):**
-  - `auth.js`: `getCurrentUserWithProfile()` (menangani error refresh token basi diam-diam mengembalikan `{ user: null, profile: null }` tanpa spam `[APP ERROR]`), `loginAction(prevState, formData)` (validasi input, sign in, verifikasi `profiles`, cek `is_active` & `role`, mengembalikan `{ success, redirectTo, role, displayName, timestamp }` untuk modal animasi login), dan `logoutAction()`.
+  - `auth.js`: `getCurrentUserWithProfile()` dibungkus React `cache()` untuk deduplikasi query per SSR request (menangani error refresh token basi diam-diam mengembalikan `{ user: null, profile: null }` tanpa spam `[APP ERROR]`), `loginAction(prevState, formData)` (validasi input, sign in, verifikasi `profiles`, cek `is_active` & `role`, mengembalikan `{ success, redirectTo, role, displayName, timestamp }` untuk modal animasi login), dan `logoutAction()` (sign out + hapus seluruh cookie `sb-*` & `-auth-token` + `revalidatePath("/", "layout")`).
   - `checkout.js`: `processCheckoutAction(payload)` -> validasi user/role/items/tunai/qris lalu panggil `create_pos_transaction`.
   - `menu.js`: `createMenuAction`, `updateMenuAction`, `toggleMenuStatusAction`, `updateMenuStockAction`, `manageVariantAction` (semua dijaga `verifyOwnerAccess` + `revalidatePath("/menu")` & `"/pos"`).
-  - `rekap.js`: `getRekapData(param)` & `getRekapDataAction(options)` (mendukung periode `'daily'`, `'weekly'`, `'monthly'`, dan `'custom'` rentang tanggal WIB UTC+7; memadukan query transaksi + `get_sales_recap`).
+  - `rekap.js`: `getRekapData(param)` & `getRekapDataAction(options)` (menggunakan `getCurrentUserWithProfile()` ter-cache dan `JAKARTA_DATE_FORMATTER` di level modul; mendukung periode `'daily'`, `'weekly'`, `'monthly'`, dan `'custom'` rentang tanggal WIB UTC+7; memadukan query transaksi + `get_sales_recap`).
   - `transaction.js`: `getAllTransactions({ startDate, endDate })` & `getQrisProofUrlAction(imagePath)` (khusus Owner, menghasilkan Signed URL 300 detik).
 - **Services (`src/services/`):**
   - `dashboard.js` (`getDashboardData()`): Menjalankan 2 query paralel (5 transaksi terakhir `.limit(5)` + statistik kolom numerik dengan pagination chunking kelipatan `PAGE_SIZE = 1000` baris agar melampaui limit default PostgREST tanpa memboroskan bandwidth).
@@ -235,30 +235,32 @@ Dijalankan lewat `npm run dev` (`node scripts/dev-hybrid.mjs`):
   3. **Docker Lokal ON (`health.alive === true`):** Meluncurkan `next dev` terhubung ke container Supabase lokal.
   4. **Docker Lokal OFF (`health.alive === false`):** Otomatis beralih ke Supabase Cloud bila kredensial cloud tersedia; bila tidak, masuk **Safe/Offline Mode** agar halaman `/login` tetap terbuka cepat tanpa crash.
 
-### 5.2 Resilient Edge Proxy (`src/proxy.js` & `src/lib/supabase/proxy.js`)
+### 5.2 Resilient Edge Proxy (`src/proxy.js`, `src/lib/supabase/proxy.js`, & `tunnel.js`)
 - **Matcher (`src/proxy.js`):** Menerapkan proxy sesi ke seluruh rute dinamis sambil mengecualikan `_next/static`, `_next/image`, `favicon.ico`, `sw.js`, `manifest.json`, `offline.html`, dan file gambar.
-- **Fast-Path `/login`:** Jika pengguna mengakses `/login` tanpa cookie `sb-*`, proxy langsung meloloskan respons (`NextResponse.next`) tanpa menghubungi server Auth.
+- **Fast-Path `/login` & Rute Terproteksi Tanpa Cookie:** Jika pengguna mengakses `/login` tanpa cookie `sb-*`, proxy langsung meloloskan respons (`NextResponse.next`) tanpa menghubungi server Auth. Sebaliknya, jika mengakses rute terproteksi tanpa cookie `sb-*`, proxy langsung mengarahkan ke `/login` tanpa round-trip jaringan.
 - **Fail-Fast Timeout (`2500ms`):** Baik `withTimeout()` maupun `createFetchWithTimeout()` membatasi panggilan Supabase Auth dan query `profiles` maksimal 2,5 detik sehingga aplikasi tidak menggantung ketika backend lokal mati.
 - **Pembersihan Otomatis Cookie Basi (`clearSupabaseAuthCookies`):** Saat `getUser()` melempar/mengembalikan `refresh_token_not_found` atau `invalid_refresh_token`, proxy mencatat 1 baris ringkas `[RUNTIME WARN]` (tanpa stack trace mentah `AuthApiError`), lalu menghapus seluruh cookie berawalan `sb-` atau mengandung `-auth-token` (`maxAge: 0, path: "/"`) baik pada respons `/login` maupun `NextResponse.redirect("/login")`.
 - **RBAC Edge Redirect:** Rute `OWNER_ONLY_ROUTES` (`["/", "/menu", "/transaksi"]`) mengarahkan role selain `'owner'` ke `/pos`. User aktif yang membuka `/login` diarahkan ke `/` (Owner) atau `/pos` (Kasir). Akun tanpa profil (`error=unauthorized`) atau nonaktif (`error=inactive`) dikembalikan ke `/login` disertai penghapusan cookie sesi.
+- **Dukungan Localtunnel (`scripts/tunnel-supabase.mjs` & `src/lib/supabase/tunnel.js`):** Skrip `npm run tunnel:db` mengecek kesehatan Supabase lokal (`127.0.0.1:54321`), menjalankan `npx --yes localtunnel --port 54321 --subdomain <LOCALTUNNEL_SUBDOMAIN|warkopnr-pos-db>`, dan menampilkan URL publik + tunnel password untuk pengujian preview Netlify. Seluruh klien Supabase (`client.js`, `server.js`, `proxy.js`) dan probe `network.js` otomatis menyuntikkan header `bypass-tunnel-reminder: "true"` bila URL mengandung `.loca.lt`, serta `next.config.mjs` mengizinkan domain `**.loca.lt` pada `images.remotePatterns`.
 
 ### 5.3 Structured Logger, Error Boundaries, & Security Headers
 - **Structured Logger (`src/lib/utils/logger.js`):** Tanpa dependency eksternal; mencetak log dengan timestamp WIB (`[CONFIG WARN]`, `[RUNTIME WARN]`, `[APP ERROR]`).
-- **Error & 404 Boundaries:** `src/app/error.js` (Client Error Boundary dengan tombol reset & logAppError) dan `src/app/not-found.js` (halaman 404 Coklat Klasik).
-- **Security Headers (`next.config.mjs`):** `devIndicators: false`, `poweredByHeader: false`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, dan `Permissions-Policy: camera=(self), microphone=(), geolocation=()`.
+- **Error, Loading, & 404 Boundaries:** `src/app/(authenticated)/loading.js` (kerangka shimmer Coklat Klasik untuk respons navigasi instan <50ms), `src/app/error.js` (Client Error Boundary dengan tombol reset & logAppError), dan `src/app/not-found.js` (halaman 404 Coklat Klasik).
+- **Security Headers & Images (`next.config.mjs`):** `devIndicators: false`, `poweredByHeader: false`, `cacheComponents: true`, `partialPrefetching: true`, `images.remotePatterns` (`**.loca.lt`, `**.supabase.co`, `127.0.0.1:54321`, `localhost:54321`), `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, dan `Permissions-Policy: camera=(self), microphone=(), geolocation=()`.
 
 ---
 
 ## 6. Alur Halaman, Sistem UI & Motion Architecture
 
 ### 6.1 Alur Halaman & Fitur Lengkap
+- **Global Entry Splash Screen (`src/components/ui/app-splash-screen.js` di `src/app/layout.js`):** Gerbang pembuka global (`z-[9999]`, `fixed inset-0`) yang tampil paling pertama saat tab baru dibuka pada rute mana pun (`/login` maupun `/`, `/pos`, `/menu`, `/rekap`, `/transaksi`). Memulai dari `phase = "visible"` agar identik SSR/CSR (0 hydration mismatch), mengunci `document.body.style.overflow = "hidden"` serta memblokir kebocoran `Enter`/`Space`/`Tab` ke elemen di bawahnya, menjalankan animasi cangkir kopi SVG selama `2600ms` + transisi keluar `450ms` (atau cepat `220ms` via tombol *"Lewati"*), menandai `sessionStorage` (`warkopnr_app_splash_done = "1"`) agar navigasi internal tab yang sama tidak mengulang splash, serta langsung unmount total (`return null`). Direset ulang oleh `LogoutButton` & `MobileBottomNav` sebelum `window.location.assign("/login")`.
 - **`/login` (`src/app/login/page.js`, `src/components/auth/login-form.js`):** Bingkai `LogoNR.jpg` dengan ring `#DEB887`, peringatan koneksi DB terputus, validasi login, `StatusFeedbackModal` error dengan tombol *"Coba Lagi"*, dan `StatusFeedbackModal` sukses selama ~750ms sebelum `router.replace()` agar `<Activity>` `cacheComponents` Next.js 16 tidak meninggalkan portal modal tetap terbuka pasca-navigasi.
-- **`/` (`src/app/(authenticated)/page.js`):** Dashboard Owner dengan `DashboardHeader`, `SummaryCards` (4 KPI), `MixedSalesChart` (SVG Bar + Line + hover tooltip), `PaymentComparison` (Tunai vs QRIS + rata-rata struk), `RecentTransactions` (5 transaksi terakhir + tautan ke `/transaksi`), `DashboardEmptyState`, dan `SystemSyncInfo`.
-- **`/menu` (`src/app/(authenticated)/menu/page.js`):** `MenuManager` dengan 4 statistik ringkas, filter kategori/stok/status/cari, `MenuFormModal` (7 field + upload gambar ke `menu-images`), `VariantManagerModal` (`admin_manage_menu_variant`), tombol stok cepat `+/-` (`admin_adjust_menu_stock`) dengan toast, konfirmasi nonaktifkan menu, dan `StatusFeedbackModal`.
-- **`/pos` (`src/app/(authenticated)/pos/page.js`):** `POSLayout` 2 kolom (`65%` katalog / `35%` keranjang) dengan sinkronisasi stok **Supabase Realtime (`postgres_changes`)** + fallback polling online, `MenuSearch` (6 kategori resmi), `MenuCatalog`/`MenuCard`, `VariantModal`, `CartPanel`/`CartItem`/`CartMobileDrawer`, `CheckoutModal` (Tunai auto-kembalian & quick-cash + QRIS wajib upload ke `qris-proofs`), `ReceiptModal` (animasi selebrasi + print thermal 58mm/80mm), serta `SyncQueueModal` (jika `ENABLE_OFFLINE_SYNC=true`).
-- **`/rekap` (`src/app/(authenticated)/rekap/page.js`):** `RekapView` dengan 4 tab periode WIB (*Harian*, *Mingguan*, *Bulanan*, *Rentang Tanggal*), tombol *Refresh*, grafik SVG adaptif harian vs periode, proporsi Tunai vs QRIS, peringkat Menu Terlaris, tabel detail transaksi yang dapat di-*expand*, serta ekspor **PDF A4** & **Excel (3 sheet)** disertai `StatusFeedbackModal`.
-- **`/transaksi` (`src/app/(authenticated)/transaksi/page.js`):** `TransactionsView` khusus Owner dengan preset tanggal WIB (*Semua*, *Hari Ini*, *7 Hari Terakhir*, *Bulan Ini*, *Kustom*), pencarian, filter metode, kolom Tunai/Kembalian, detail modal item, dan lightbox **Bukti QRIS** berfitur zoom (`1x`, `1.5x`, `2x`) menggunakan Signed URL 5 menit.
-- **Layout Persisten (`src/components/layout/`):** `DashboardShell` (membungkus konten `<main>` ber-`key={pathname}` dengan `.animate-route-enter`), `AppSidebar` (`240px` fixed desktop), `AppHeader` (Live Clock WIB `useSyncExternalStore`, tombol Panduan `?` -> `HelpGuideModal`, status Online, badge peran `OWNER`/`KASIR`), `MobileDrawer`, dan `MobileBottomNav`.
+- **`/` (`src/app/(authenticated)/page.js`):** Dashboard Owner dengan `DashboardHeader`, `SummaryCards` (4 KPI), `MixedSalesChart` (SVG Bar + Line + hover tooltip), `PaymentComparison` (Tunai vs QRIS + rata-rata struk), `RecentTransactions` (5 transaksi terakhir + tautan ke `/transaksi`), `DashboardEmptyState`, dan `SystemSyncInfo` (accordion tertutup / *minimized* secara default agar presentasi Dashboard tetap bersih dan fokus bisnis).
+- **`/menu` (`src/app/(authenticated)/menu/page.js`):** `MenuManager` (handler `useCallback`, ref timer cleanup, pencarian teroptimasi, foto produk `loading="lazy" decoding="async"`) dengan 4 statistik ringkas, filter kategori/stok/status/cari, `MenuFormModal` (7 field + upload gambar ke `menu-images`), `VariantManagerModal` (`admin_manage_menu_variant`), tombol stok cepat `+/-` (`admin_adjust_menu_stock`) dengan toast, konfirmasi nonaktifkan menu, dan `StatusFeedbackModal`.
+- **`/pos` (`src/app/(authenticated)/pos/page.js`):** Paralel `Promise.all([getCurrentUserWithProfile(), getActiveMenus()])`, lalu `POSLayout` 2 kolom (`65%` katalog / `35%` keranjang) dengan sinkronisasi stok **Supabase Realtime (`postgres_changes`)** + polling fallback 15 detik khusus saat tab aktif (`document.visibilityState === "visible"`), lookup `Map` (`O(1)`) pada `effectiveCart`, `MenuSearch` (6 kategori resmi), `MenuCatalog`/`MenuCard` (`React.memo`), `VariantModal`, `CartPanel`/`CartItem`/`CartMobileDrawer`, `CheckoutModal` (Tunai auto-kembalian & quick-cash + QRIS wajib upload ke `qris-proofs` + preview `loading="lazy"`), `ReceiptModal` (animasi selebrasi + print thermal 58mm/80mm), serta `SyncQueueModal` (jika `ENABLE_OFFLINE_SYNC=true`).
+- **`/rekap` (`src/app/(authenticated)/rekap/page.js`):** Paralel `Promise.all([getCurrentUserWithProfile(), getRekapData()])`, lalu `RekapView` (`WIB_DATE_FORMATTER` & `WIB_TIME_FORMATTER` di level modul) dengan 4 tab periode WIB (*Harian*, *Mingguan*, *Bulanan*, *Rentang Tanggal*), tombol *Refresh*, grafik SVG adaptif harian vs periode, proporsi Tunai vs QRIS, peringkat Menu Terlaris, tabel detail transaksi yang dapat di-*expand*, serta ekspor **PDF A4** & **Excel (3 sheet)** disertai `StatusFeedbackModal`.
+- **`/transaksi` (`src/app/(authenticated)/transaksi/page.js`):** `TransactionsView` khusus Owner (`WIB_DATE_FORMATTER` di level modul, handler `useCallback`, gambar bukti `loading="lazy" decoding="async"`) dengan preset tanggal WIB (*Semua*, *Hari Ini*, *7 Hari Terakhir*, *Bulan Ini*, *Kustom*), pencarian, filter metode, kolom Tunai/Kembalian, detail modal item, dan lightbox **Bukti QRIS** berfitur zoom (`1x`, `1.5x`, `2x`) menggunakan Signed URL 5 menit.
+- **Layout Persisten (`src/components/layout/`):** `DashboardShell` (membungkus konten `<main>` ber-`key={pathname}` dengan `.animate-route-enter`), `AppSidebar` (`240px` fixed desktop, `prefetch={true}`), `AppHeader` (Live Clock WIB `useSyncExternalStore`, tombol Panduan `?` -> `HelpGuideModal`, status Online, badge peran `OWNER`/`KASIR`), `MobileDrawer` (`prefetch={true}`), `MobileBottomNav` (`prefetch={true}`), dan `LogoutButton` (reset `body.style.overflow`, hapus flag splash, dan `window.location.assign("/login")` guna membersihkan total Router Cache pasca-logout).
 
 ### 6.2 Sistem Tema & Koreografi Animasi (`src/app/globals.css`)
 - **Palet Warna Coklat Klasik:** `#FDFBF7` (latar lembut), `#FFFFFF` (permukaan kartu glassmorphism), `#DEB887` (Burlywood border & aksen), `#8B5E34` (Coklat utama/tombol), `#2C1D11` & `#6B4F35` (teks kontras tinggi). Angka finansial memakai `tabular-nums`.
@@ -277,22 +279,22 @@ Dijalankan lewat `npm run dev` (`node scripts/dev-hybrid.mjs`):
 ### 7.1 Root Configs, Scripts, & Public Assets
 | Path | Kegunaan & Hubungan |
 | :--- | :--- |
-| `package.json` | Manifest dependency & 13 skrip NPM (`dev`, `dev:local`, `dev:cloud`, `docs`, `build`, `start`, `lint`, `test`, `test:watch`, `test:e2e`, `knip`, `depcruise`, `audit`). |
-| `next.config.mjs` | Konfigurasi Next.js 16 (`cacheComponents`, `partialPrefetching`, Turbopack CSS rule, `devIndicators: false`, Security Headers). |
+| `package.json` | Manifest dependency & 14 skrip NPM (`dev`, `dev:local`, `dev:cloud`, `tunnel:db`, `docs`, `build`, `start`, `lint`, `test`, `test:watch`, `test:e2e`, `knip`, `depcruise`, `audit`). |
+| `next.config.mjs` | Konfigurasi Next.js 16 (`cacheComponents`, `partialPrefetching`, `images.remotePatterns`, Turbopack CSS rule, `devIndicators: false`, Security Headers). |
 | `eslint.config.mjs` | Aturan lint Next.js Core Web Vitals (`globalIgnores`: `.next/**`, `out/**`, `build/**`, `.agents/**`). |
 | `knip.json`, `.dependency-cruiser.mjs`, `jsconfig.json` | Konfigurasi pemeriksaan dead code, larangan circular dependency pada `src/`, dan alias `@/* -> ./src/*`. |
 | `vitest.config.mjs` & `playwright.config.mjs` | Pengaturan test runner unit (`jsdom`) dan E2E browser Playwright. |
-| `scripts/dev-hybrid.mjs` | Launcher mode Hybrid (Docker ON vs Cloud/Safe fallback) & output `npm run docs`. |
-| `public/sw.js`, `public/manifest.json`, `public/offline.html`, `public/images/LogoNR.jpg`, `public/globe.svg` | Aset statis, logo brand Warkop NR, manifest PWA, halaman fallback offline aman, dan Service Worker `warkopnr-v5`. |
+| `scripts/dev-hybrid.mjs` & `scripts/tunnel-supabase.mjs` | Launcher mode Hybrid (Docker ON vs Cloud/Safe fallback), output `npm run docs`, serta integrasi `localtunnel` ke port `54321` untuk pengujian Netlify (`npm run tunnel:db`). |
+| `public/sw.js`, `public/manifest.json`, `public/offline.html`, `public/images/LogoNR.jpg` | Aset statis, logo & ikon resmi Warkop NR, manifest PWA, halaman fallback offline aman, dan Service Worker `warkopnr-v5`. |
 
-### 7.2 Seluruh 68 File di `src/`
+### 7.2 Seluruh 73 File di `src/`
 - **Proxy Entry (`1`):** `src/proxy.js`
-- **App Shell & Halaman (`9`):** `src/app/globals.css`, `layout.js`, `error.js`, `not-found.js`, `login/page.js`, `(authenticated)/layout.js`, `(authenticated)/page.js`, `(authenticated)/menu/page.js`, `(authenticated)/pos/page.js`, `(authenticated)/rekap/page.js`, `(authenticated)/transaksi/page.js` *(10 file di `src/app` + `globals.css` = 10 `.js` routes/layout + `globals.css`)*.
+- **App Shell, Halaman, & Aset App (`12`):** `src/app/favicon.ico`, `globals.css`, `layout.js`, `error.js`, `not-found.js`, `login/page.js`, `(authenticated)/layout.js`, `(authenticated)/loading.js`, `(authenticated)/page.js`, `(authenticated)/menu/page.js`, `(authenticated)/pos/page.js`, `(authenticated)/rekap/page.js`, `(authenticated)/transaksi/page.js` *(13 item di `src/app` di luar `actions/`)*.
 - **Server Actions (`5`):** `src/app/actions/auth.js`, `checkout.js`, `menu.js`, `rekap.js`, `transaction.js`.
 - **Services (`2`):** `src/services/dashboard.js`, `src/services/menu.js`.
 - **Hooks (`1`):** `src/hooks/use-network-sync.js`.
-- **Libraries (`13`):** `src/lib/format.js`, `config/features.js`, `constants/categories.js`, `export/excel.js`, `export/pdf.js`, `offline/db.js`, `offline/network.js`, `offline/sync-engine.js`, `supabase/client.js`, `supabase/proxy.js`, `supabase/server.js`, `utils/logger.js`, `validation/auth.js`.
-- **Components (`37`):**
+- **Libraries (`14`):** `src/lib/format.js`, `config/features.js`, `constants/categories.js`, `export/excel.js`, `export/pdf.js`, `offline/db.js`, `offline/network.js`, `offline/sync-engine.js`, `supabase/client.js`, `supabase/proxy.js`, `supabase/server.js`, `supabase/tunnel.js`, `utils/logger.js`, `validation/auth.js`.
+- **Components (`38`):**
   - `auth/login-form.js` (1)
   - `dashboard/`: `dashboard-empty-state.js`, `dashboard-header.js`, `mixed-sales-chart.js`, `payment-comparison.js`, `recent-transactions.js`, `summary-cards.js`, `system-sync-info.js` (7)
   - `layout/`: `app-header.js`, `app-sidebar.js`, `dashboard-shell.js`, `help-guide-modal.js`, `logout-button.js`, `mobile-bottom-nav.js`, `mobile-drawer.js` (7)
@@ -301,11 +303,11 @@ Dijalankan lewat `npm run dev` (`node scripts/dev-hybrid.mjs`):
   - `pwa/service-worker-register.js` (1)
   - `rekap/rekap-view.js` (1)
   - `transactions/transactions-view.js` (1)
-  - `ui/`: `app-logo.js`, `modal.js`, `status-feedback-modal.js`, `toast.js` (4)
+  - `ui/`: `app-logo.js`, `app-splash-screen.js`, `modal.js`, `status-feedback-modal.js`, `toast.js` (5)
 
 ### 7.3 Database, Dokumentasi, & Suite Pengujian
 - **Database (`supabase/`):** `config.toml`, `migrations/20261203000000_canonical_warkopnr_schema.sql`, `seed.sql`, serta folder arsip `backups/`.
-- **Dokumentasi (`docs/`):** `Wodocs.md` (versi online-ready), `docLengkap.md` (master uncensored), `DOKUMENTASI_FINAL.md`, serta laporan akademik Word dan alat generatornya di `docs/laporan/` & `docs/tools/`.
+- **Dokumentasi & Arsip (`docs/`, `APS/`, `README.md`):** `README.md` di root, `docs/Wodocs.md` (versi online-ready), `docs/docLengkap.md` (master uncensored), laporan akademik Word di `docs/laporan/`, skrip generator di `docs/tools/` (`generate_laporan_word.py`, `requirements.txt`), serta cetak biru & SQL arsip di `APS/`.
 
 ---
 
@@ -318,7 +320,8 @@ Dijalankan lewat `npm run dev` (`node scripts/dev-hybrid.mjs`):
 4. `tests/unit/transaction-validation.test.js` (8 test): Validasi payload Tunai vs QRIS, nominal uang diterima, dan struktur item transaksi.
 5. `tests/unit/validation.test.js` (8 test): Normalisasi email (`trim` + `lowercase`), integritas spasi password, panjang maksimal, dan format email login.
 
-### 8.2 End-to-End Tests (`npm run test:e2e` — Playwright, 11 Spec Files)
+### 8.2 End-to-End Tests (`npm run test:e2e` — Playwright, 12 Spec Files)
+- `global-splash.spec.js`: Memverifikasi gerbang Global App Splash Screen tampil paling awal baik pada `/login` (belum login) maupun tab baru pada `/` (sesi sudah login), mendukung tombol *"Lewati"*, memulihkan scroll & unmount total, serta tidak mengulang saat navigasi internal dalam tab yang sama.
 - `login.spec.js` & `auth-guard.spec.js`: Autentikasi sukses/gagal, penanganan error akun nonaktif/tanpa profil, proteksi redirect proxy.
 - `rbac-and-pos.spec.js` & `owner-checkout-and-kasir.spec.js`: Pemisahan akses rute Owner vs Kasir, alur POS keranjang, varian, Tunai, QRIS, struk, dan isolasi rekap kasir.
 - `admin-menu.spec.js`: Alur Kelola Menu Owner (tambah/edit menu, varian, penyesuaian stok, konfirmasi nonaktifkan).

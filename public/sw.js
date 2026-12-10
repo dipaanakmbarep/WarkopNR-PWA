@@ -19,7 +19,7 @@ const PRECACHE_ASSETS = [
   "/offline.html",
   "/manifest.json",
   "/favicon.ico",
-  "/globe.svg",
+  "/images/LogoNR.jpg",
 ];
 
 // 1. Install Event: Precache aset statis publik esensial
